@@ -46,6 +46,15 @@
 | `dev/server.py` | `dev/server.py` | `genai` · 작업 공간 만들기 삭제, `TG_NO_BROWSER` → `LAB_NO_BROWSER` |
 | `dev/requirements.txt`, `dev/.env.example`, `dev/README.md` | 같은 경로 | `google-genai` · Vertex 설정 삭제, README는 설치 · ComfyUI · 실행만 |
 
+### 1단계에서 추가 (2026-12-02)
+
+| 새 경로 | 원본 경로 | 바꾼 점 |
+|---|---|---|
+| `src/util/fullscreen.js` | `js/core/stage.js` `isFullscreen` ~ `toggleFullscreen` | 전체 화면 함수만 (화면 맞춤 `initStage`는 Phaser Scale.FIT이 대신), 로그 이름만 |
+| `style.css` `#rotate-overlay` · `.rotate-phone` | `style.css` 1018–1050줄 | 표시 조건을 `(orientation: portrait) and (pointer: coarse)`로(모바일만), 힌트 줄 스타일 · 모션 줄이기 추가 |
+| `index.html` 모바일 meta | `index.html` 4–11줄 | 이름 · 색만. 화면 문구는 `data-i18n`으로 (원본은 HTML에 직접) |
+| `src/main.js` 회전 후 다시 맞추기 | `js/core/stage.js` `refit` | Phaser `game.scale.refresh()`를 250ms 뒤 한 번 |
+
 ## 3. 참고만 (복사하지 않음 — 해당 단계에서 새로 작성)
 
 | 원본 | 언제 | 무엇을 참고 |

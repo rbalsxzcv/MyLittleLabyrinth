@@ -1,0 +1,18 @@
+{
+  "game.title": "혼돈의 미궁",
+  "game.subtitle": "여러 세계가 뒤섞인 미궁으로",
+  "boot.loading": "불러오는 중…",
+  "boot.error": "게임을 불러오지 못했어요. 새로고침해 주세요.",
+  "rotate.title": "화면을 가로로 돌려 주세요",
+  "rotate.hint": "전체 화면으로 하면 더 넓게 볼 수 있어요.",
+  "title.continue": "이어하기",
+  "title.newRun": "새 런",
+  "title.unlocks": "해금 목록",
+  "title.settings": "설정",
+  "title.comingSoon": "다음 단계에서 열려요",
+  "title.noSave": "이어할 런이 없어요",
+  "title.fullscreen": "전체 화면",
+  "title.fullscreenFail": "이 브라우저에서는 전체 화면을 쓸 수 없어요",
+  "title.version": "버전 {version}",
+  "asset.bg_title": "타이틀 배경"
+}

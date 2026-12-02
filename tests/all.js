@@ -5,3 +5,7 @@ import './aliases.test.js';
 import './save.test.js';
 import './snapshot.test.js';
 import './modules.test.js';
+import './i18n.test.js';
+import './assetLoader.test.js';
+import './texts.test.js';
+import './font.test.js';

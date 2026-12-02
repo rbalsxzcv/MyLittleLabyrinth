@@ -36,7 +36,7 @@ src/scenes/           Boot, Title, Map, Battle, Reward, Shop, Rest, Event, Resul
 src/systems/          rng, events, aliases, save(순수 부품), saveStore(저장소) / battle, deck, effects, statuses, relics, unlocks
 src/fx/               Phaser 연출 부품: phaserHost(글꼴 · 공용), theme(연출 수치), motion(트윈), textures, numberFont, battleFx, icons, TargetArrow
 src/ui/               카드, 손패, 체력바, 의도 아이콘 등 화면 부품
-src/util/             i18n, assetLoader(manifest + 대체 도형)
+src/util/             i18n(t · format · applyDom), assetLoader(manifest + 대체 도형 textureFor), fullscreen
 data/  i18n/  assets/(manifest.json, fonts/)  js/vendor/  tools/asset-requests.json
 dev/                  로컬 개발 도구 (127.0.0.1 전용) — dev/README.md
 tests/                브라우저 + Node 공용 테스트
@@ -45,6 +45,10 @@ tests/                브라우저 + Node 공용 테스트
 ## 테스트
 - Node: `node tests/run.js [이름 일부] [--update]` (`npm test`와 같음, npm 설치는 필요 없음).
 - 브라우저: 저장소 루트에서 `python -m http.server` → `http://localhost:8000/tests/index.html` (`?filter=save`로 일부만).
+- 게임 실행: 저장소 루트에서 `python -m http.server` → `http://localhost:8000/`. 콘솔 `__lab.game`(localhost만).
+- 헤드리스 확인: 크롬 `--headless=new --virtual-time-budget=10000 --dump-dom "http://127.0.0.1:8000/?loop=timeout"` → `<body data-scene="Title">`.
+  `?loop=timeout`(localhost만)은 Phaser 루프를 setTimeout으로 — 헤드리스는 requestAnimationFrame이 거의 안 돌아서. `--screenshot`도 같은 주소로.
+- 문구 · 글꼴 검사(Node 전용): `tests/texts.test.js`(키 누락 · 코드 속 한국어 문구), `tests/font.test.js`(ko.json 글자 ⊂ 글꼴).
 - 새 테스트 파일은 `tests/all.js`에 한 줄. 러너 `tests/lib/runner.js`(describe / it / expect), JSON 읽기 `tests/lib/load.js`, 스냅샷 비교 `tests/lib/snapshot.js`.
 - 개발 도구: `python -m unittest discover -s dev/tests -t dev` (저장소 루트에서).
 - 전투 결과가 바뀌는 변경은 회귀 스냅샷 차이를 확인하고 커밋 (스냅샷은 전투가 생기는 단계에서 추가).
@@ -53,7 +57,7 @@ tests/                브라우저 + Node 공용 테스트
 | 단계 | 내용 | 상태 |
 |---|---|---|
 | 0 | 재사용 부품 가져오기 (REUSED.md) | ✅ |
-| 1 | 뼈대: index.html, Boot → Title, 가로 화면 안내, i18n, 에셋 로더, Pages 배포 | |
+| 1 | 뼈대: index.html, Boot → Title, 가로 화면 안내, i18n, 에셋 로더, Pages 배포 | ✅ |
 | 2 | 전투 최소판 | |
 | 3 | 무기 태그 시스템 | |
 | 4 | 효과 처리기 · 상태 이상 | |
@@ -64,6 +68,8 @@ tests/                브라우저 + Node 공용 테스트
 | 9 | 다듬기 | |
 
 ## 알아 둘 것
-- 글꼴 `assets/fonts/Pretendard-*.subset.woff2`는 가챠 게임 문구로 만든 서브셋 → 새 문구의 글자가 빠질 수 있음. 1단계에서 `i18n/ko.json` 글자와 대조하고 필요하면 전체 글꼴로 교체.
-- GitHub Pages는 저장소 전체를 정적 파일로 공개함 → `dev/` 파이썬 코드도 보이게 됨(실행은 안 됨, 비밀 값은 `.gitignore`). 1단계에서 배포 방식(그대로 / Actions로 게임 파일만) 결정.
+- 글꼴 `assets/fonts/Pretendard-*.subset.woff2`는 Pretendard 공식 서브셋(상용 한글 2,780자 + 영문). `tests/font.test.js`가 ko.json 글자가 다 있는지 검사 —
+  실패하면 그 글자를 바꾸거나 전체 글꼴로 교체.
+- GitHub Pages: main 브랜치 루트를 그대로 배포(`.nojekyll`). `dev/` 파이썬 코드도 주소로 보이지만 실행은 안 되고 비밀 값은 `.gitignore`.
+  배포 주소 https://rbalsxzcv.github.io/MyLittleLabyrinth/ — push하면 1~2분 뒤 반영. 모든 경로는 상대 경로(`assetUrl`)라 하위 주소에서도 동작.
 - RMBG-2.0 배경 제거 모델은 비상업 라이선스 (`dev/README.md`).
