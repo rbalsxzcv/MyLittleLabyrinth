@@ -1,0 +1,7 @@
+// 모든 테스트 파일 목록 — 새 테스트 파일을 만들면 여기에 한 줄 추가
+import './rng.test.js';
+import './events.test.js';
+import './aliases.test.js';
+import './save.test.js';
+import './snapshot.test.js';
+import './modules.test.js';

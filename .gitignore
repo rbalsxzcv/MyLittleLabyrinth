@@ -1,0 +1,28 @@
+# ── 개발 도구(dev/) 비밀/임시 파일 — 절대 커밋하지 않음 ──
+dev/.venv/
+dev/venv/
+dev/secrets/
+dev/history/
+dev/tmp/
+dev/.env
+.env
+# 계정 키 파일 패턴
+*service-account*.json
+*credentials*.json
+*-key.json
+*.pem
+
+# 개발 도구 작업 환경 설정 (ComfyUI 주소 · 모델 파일 — PC마다 다름)
+dev/settings.json
+
+# ── 파이썬 ──
+__pycache__/
+*.pyc
+
+# ── OS/에디터 ──
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── 세이브 백업 등 손으로 내려받은 파일 ──
+*.tmp

@@ -1,0 +1,43 @@
+import { describe, it, expect } from './lib/runner.js';
+import { createRng, randomSeed, pickOne, random } from '../src/systems/rng.js';
+
+describe('rng', () => {
+  it('같은 시드 = 같은 수열', () => {
+    const a = createRng(12345);
+    const b = createRng(12345);
+    const sa = Array.from({ length: 20 }, () => a());
+    const sb = Array.from({ length: 20 }, () => b());
+    expect(sa).toEqual(sb);
+  });
+
+  it('다른 시드 = 다른 수열', () => {
+    const a = createRng(1);
+    const b = createRng(2);
+    expect(a() === b() && a() === b()).toBeFalsy();
+  });
+
+  it('값은 0 이상 1 미만', () => {
+    const r = createRng(7);
+    for (let i = 0; i < 1000; i++) {
+      const v = r();
+      expect(v >= 0 && v < 1, `값 ${v}`).toBeTruthy();
+    }
+    for (let i = 0; i < 100; i++) {
+      const v = random();
+      expect(v >= 0 && v < 1).toBeTruthy();
+    }
+  });
+
+  it('randomSeed는 32비트 부호 없는 정수', () => {
+    const s = randomSeed();
+    expect(Number.isInteger(s) && s >= 0 && s <= 0xffffffff).toBeTruthy();
+  });
+
+  it('pickOne: 시드 난수로 고르면 재현됨, 빈 배열은 undefined', () => {
+    const list = ['a', 'b', 'c', 'd'];
+    const a = createRng(99);
+    const b = createRng(99);
+    expect(Array.from({ length: 10 }, () => pickOne(list, a))).toEqual(Array.from({ length: 10 }, () => pickOne(list, b)));
+    expect(pickOne([], a)).toBe(undefined);
+  });
+});

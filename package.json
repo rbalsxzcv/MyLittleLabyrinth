@@ -1,0 +1,9 @@
+{
+  "name": "my-little-labyrinth",
+  "private": true,
+  "type": "module",
+  "description": "빌드 단계 없음. npm 설치도 필요 없음 — 이 파일은 Node로 테스트를 돌릴 때(ES 모듈)만 씀.",
+  "scripts": {
+    "test": "node tests/run.js"
+  }
+}
