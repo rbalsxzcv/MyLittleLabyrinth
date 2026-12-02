@@ -1,0 +1,9 @@
+{
+  "tags": [
+    { "id": "sword", "color": "#ff8a6a" },
+    { "id": "gun", "color": "#ffd27a" },
+    { "id": "martial", "color": "#7affb8" },
+    { "id": "magic", "color": "#b48cff" },
+    { "id": "psi", "color": "#7ad8ff" }
+  ]
+}

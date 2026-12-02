@@ -1,0 +1,14 @@
+{
+  "enemies": [
+    {
+      "id": "enemy_skeleton_swordsman", "hp": 46, "tier": "normal",
+      "actions": {
+        "slash": { "intent": "attack", "effects": [{ "op": "damage", "value": 7 }] },
+        "guard": { "intent": "defend", "effects": [{ "op": "block", "value": 8 }] },
+        "heavy": { "intent": "attack", "effects": [{ "op": "damage", "value": 12 }] },
+        "rattle": { "intent": "attackDefend", "effects": [{ "op": "block", "value": 5 }, { "op": "damage", "value": 3, "hits": 2 }] }
+      },
+      "pattern": ["slash", "guard", "heavy", "rattle"]
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 // 화면 문구 규칙 검사 (Node 전용 — 파일 목록을 읽어야 해서. 브라우저에서는 등록 안 함)
 // - 코드의 i18n 키 · index.html의 data-i18n 키가 ko.json에 다 있음
 // - ko.json 값이 비어 있지 않음
-// - 코드(src/)에 한국어 화면 문구를 직접 쓰지 않음 (주석 · console 줄은 괜찮음)
+// - 화면 코드(src/ 중 systems 제외)에 한국어 화면 문구를 직접 쓰지 않음 (주석 · console 줄은 괜찮음)
 import { describe, it, expect } from './lib/runner.js';
 
 const isNode = typeof window === 'undefined' && typeof process !== 'undefined';
@@ -50,9 +50,10 @@ if (isNode) {
       expect(Object.entries(ko).filter(([, v]) => typeof v !== 'string' || !v.trim()).map(([k]) => k)).toEqual([]);
     });
 
-    it('src/ 코드에 한국어 화면 문구를 직접 쓰지 않음 (주석 · console 제외)', () => {
+    // 화면을 그리는 코드만 (src/systems의 데이터 검사 메시지 · 오류는 개발자용이라 제외 — 화면에 알릴 건 i18n 키로 돌려줌)
+    it('화면 코드(scenes · ui · util · fx · main)에 한국어 화면 문구를 직접 쓰지 않음 (주석 · console 제외)', () => {
       const bad = [];
-      for (const { file, text } of sources) {
+      for (const { file, text } of sources.filter((s) => !s.file.startsWith('src/systems/'))) {
         stripComments(text)
           .split('\n')
           .forEach((line) => /[가-힣]/.test(line) && bad.push(`${file}: ${line.trim().slice(0, 80)}`));

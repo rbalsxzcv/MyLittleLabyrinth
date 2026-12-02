@@ -1,0 +1,11 @@
+{
+  "swordsman:enemy_skeleton_swordsman": {
+    "auto": [
+      "win t4 hp51",
+      "win t5 hp60",
+      "win t4 hp70",
+      "win t3 hp66",
+      "win t4 hp56"
+    ]
+  }
+}

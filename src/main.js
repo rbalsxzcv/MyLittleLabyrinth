@@ -1,11 +1,13 @@
-// 게임 시작점: 글꼴 · 문구 · 에셋 목록을 먼저 불러온 뒤 Phaser.Game 생성 (1280×720, Scale.FIT + 가운데 정렬)
+// 게임 시작점: 글꼴 · 문구 · 에셋 목록 · 게임 데이터를 먼저 불러온 뒤 Phaser.Game 생성 (1280×720, Scale.FIT + 가운데 정렬)
 // Phaser는 index.html의 <script src="js/vendor/phaser.min.js">가 전역으로 먼저 불러옴
 import { GAME_W, GAME_H, loadFonts } from './fx/phaserHost.js';
 import { BT } from './fx/theme.js';
 import { loadLocale, applyDom, t } from './util/i18n.js';
 import { loadManifest } from './util/assetLoader.js';
+import { loadGameData } from './util/gameData.js';
 import { BootScene } from './scenes/BootScene.js';
 import { TitleScene } from './scenes/TitleScene.js';
+import { BattleScene } from './scenes/BattleScene.js';
 
 const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
 const params = new URLSearchParams(location.search);
@@ -22,7 +24,7 @@ function showBootError(e) {
 }
 
 async function start() {
-  await Promise.all([loadFonts(), loadLocale('ko'), loadManifest()]);
+  await Promise.all([loadFonts(), loadLocale('ko'), loadManifest(), loadGameData()]);
   applyDom();
   document.title = t('game.title');
 
@@ -39,7 +41,7 @@ async function start() {
     banner: false,
     // 헤드리스 브라우저 자동 확인용 (requestAnimationFrame이 안 도는 환경) — 내 컴퓨터에서만
     fps: isLocal && params.get('loop') === 'timeout' ? { forceSetTimeOut: true, target: 60 } : undefined,
-    scene: [BootScene, TitleScene],
+    scene: [BootScene, TitleScene, BattleScene],
   });
   game.events.once('ready', () => document.getElementById('boot-screen')?.classList.add('done'));
 

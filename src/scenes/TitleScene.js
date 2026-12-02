@@ -9,6 +9,7 @@ import { toggleFullscreen } from '../util/fullscreen.js';
 import { Button } from '../ui/Button.js';
 import { Toast } from '../ui/Toast.js';
 import { VERSION } from '../version.js';
+import { randomSeed } from '../systems/rng.js';
 
 const MENU = { x: 300, top: 330, gap: 92, w: 360, h: 72 };
 
@@ -34,7 +35,8 @@ export class TitleScene extends Phaser.Scene {
     const soon = () => this.toast.show(t('title.comingSoon'));
     const items = [
       { key: 'title.continue', disabled: true, onClick: () => this.toast.show(t('title.noSave')) },
-      { key: 'title.newRun', onClick: soon },
+      // 2단계: 새 런 = 시험 전투 (런 구조는 6단계)
+      { key: 'title.newRun', onClick: () => this.scene.start('Battle', { seed: randomSeed() }) },
       { key: 'title.unlocks', onClick: soon },
       { key: 'title.settings', onClick: soon },
     ];

@@ -1,0 +1,49 @@
+{
+  "cards": [
+    {
+      "id": "guard", "tag": null, "type": "skill", "cost": 1, "target": "none", "rarity": "basic",
+      "effects": [{ "op": "block", "value": 5 }],
+      "upgraded": { "effects": [{ "op": "block", "value": 8 }] }
+    },
+    {
+      "id": "dodge", "tag": null, "type": "skill", "cost": 1, "target": "none", "rarity": "basic",
+      "effects": [{ "op": "block", "value": 3 }, { "op": "draw", "value": 1 }],
+      "upgraded": { "effects": [{ "op": "block", "value": 5 }, { "op": "draw", "value": 1 }] }
+    },
+    {
+      "id": "breather", "tag": null, "type": "skill", "cost": 1, "target": "none", "rarity": "basic",
+      "effects": [{ "op": "draw", "value": 2 }],
+      "upgraded": { "cost": 0 }
+    },
+    {
+      "id": "sword_slash", "tag": "sword", "type": "attack", "cost": 1, "target": "enemy", "rarity": "basic",
+      "effects": [{ "op": "damage", "value": 7 }],
+      "upgraded": { "effects": [{ "op": "damage", "value": 10 }] }
+    },
+    {
+      "id": "sword_thrust", "tag": "sword", "type": "attack", "cost": 0, "target": "enemy", "rarity": "common",
+      "effects": [{ "op": "damage", "value": 4 }],
+      "upgraded": { "effects": [{ "op": "damage", "value": 6 }] }
+    },
+    {
+      "id": "sword_parry", "tag": "sword", "type": "attack", "cost": 1, "target": "enemy", "rarity": "common",
+      "effects": [{ "op": "block", "value": 4 }, { "op": "damage", "value": 5 }],
+      "upgraded": { "effects": [{ "op": "block", "value": 6 }, { "op": "damage", "value": 7 }] }
+    },
+    {
+      "id": "sword_cleave", "tag": "sword", "type": "attack", "cost": 2, "target": "enemy", "rarity": "common",
+      "effects": [{ "op": "damage", "value": 15 }],
+      "upgraded": { "effects": [{ "op": "damage", "value": 20 }] }
+    },
+    {
+      "id": "sword_regrip", "tag": "sword", "type": "skill", "cost": 0, "target": "none", "rarity": "common",
+      "effects": [{ "op": "draw", "value": 1 }],
+      "upgraded": { "effects": [{ "op": "draw", "value": 2 }] }
+    },
+    {
+      "id": "sword_flurry", "tag": "sword", "type": "attack", "cost": 1, "target": "enemy", "rarity": "common",
+      "effects": [{ "op": "damage", "value": 3, "hits": 2 }],
+      "upgraded": { "effects": [{ "op": "damage", "value": 4, "hits": 2 }] }
+    }
+  ]
+}

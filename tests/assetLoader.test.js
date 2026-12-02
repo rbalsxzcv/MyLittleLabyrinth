@@ -37,10 +37,11 @@ describe('assetLoader', () => {
   });
 
   it('대체 도형: 이름(없으면 id) + 아래 줄', () => {
-    expect(placeholderSpec('bg_title', 'bg', '타이틀 배경')).toEqual({ fill: '#14101e', line: '#4b3a78', title: '타이틀 배경', sub: 'bg_title' });
+    expect(placeholderSpec('bg_title', 'bg', '타이틀 배경')).toEqual({ fill: '#14101e', line: '#4b3a78', title: '타이틀 배경', sub: 'bg_title', corner: true });
     const s = placeholderSpec('enemy_x', 'enemy');
     expect(s.title).toBe('enemy_x');
     expect(s.sub).toBe('enemy');
+    expect(s.corner).toBe(false);
     expect(placeholderSpec('z', 'unknown').fill).toBe('#222222');
   });
 });

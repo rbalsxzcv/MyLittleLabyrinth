@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "player": {
+    "maxHp": 70,
+    "energy": 3,
+    "handSize": 5,
+    "handMax": 10
+  },
+  "battle": {
+    "maxTurns": 99
+  }
+}

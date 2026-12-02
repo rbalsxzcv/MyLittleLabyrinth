@@ -1,0 +1,9 @@
+{
+  "starters": [
+    {
+      "id": "swordsman",
+      "deck": ["guard", "guard", "dodge", "breather", "sword_slash", "sword_slash", "sword_slash", "sword_thrust", "sword_parry", "sword_cleave"]
+    }
+  ],
+  "testEncounter": ["enemy_skeleton_swordsman"]
+}

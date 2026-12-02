@@ -58,6 +58,24 @@ export const BT = Object.freeze({
     poolSize: 24,
   },
 
+  // ── 1인칭 전투 배치 (기획서 2장) ──
+  // 위 ~ 가운데: 적(최대 3), 아래 가운데: 손패 부채꼴, 왼쪽 아래: 체력 · 방어도 · 뽑을 더미, 오른쪽 아래: 에너지 · 버린 더미 · 턴 종료
+  battle: {
+    enemy: { y: 228, size: 330, gap: 360, nameY: 418, hpY: 448, hpW: 260, hpH: 16, intentY: 42 },
+    // 카드 가운데 y=606 → 설명 줄까지 화면 안에 보임. maxW = 손패 전체 폭 (왼쪽 체력 · 오른쪽 에너지와 겹치지 않게)
+    hand: { cx: 640, y: 606, spread: 128, maxW: 700, fan: 4, arc: 7, hoverY: 500, hoverScale: 1.3, playLine: 430, followScale: 0.85 },
+    hp: { x: 30, y: 690, w: 220, h: 22 },
+    block: { x: 52, y: 640, size: 52 },
+    drawPile: { x: 70, y: 556 },
+    discardPile: { x: 1214, y: 640 },
+    energy: { x: 1200, y: 536, r: 46 },
+    endTurn: { x: 1150, y: 436, w: 200, h: 64 },
+    banner: { y: 300 },
+    // 적 공격 때 화면 가장자리 붉은 번쩍임
+    hurtFlash: { color: 0xff2030, alpha: 0.75, dur: 320 },
+  },
+  card: { w: 180, h: 252, res: 2, radius: 14, artH: 0.42, nameSize: 22, descSize: 18, costR: 22 },
+
   // ── 조작 ──
   press: { long: 400, ringDelay: 150, slop: 12, ringR: 30, ringW: 5 },
   arrow: { gap: 28, speed: 120, snap: 20, chevron: 22, attack: 0xff6a4d, support: 0x6ff0a0, lift: 120 },

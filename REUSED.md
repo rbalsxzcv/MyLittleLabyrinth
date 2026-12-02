@@ -55,11 +55,21 @@
 | `index.html` 모바일 meta | `index.html` 4–11줄 | 이름 · 색만. 화면 문구는 `data-i18n`으로 (원본은 HTML에 직접) |
 | `src/main.js` 회전 후 다시 맞추기 | `js/core/stage.js` `refit` | Phaser `game.scale.refresh()`를 250ms 뒤 한 번 |
 
+### 2단계에서 참고해서 새로 쓴 것 (2026-12-03)
+
+| 새 파일 | 참고한 원본 | 내용 |
+|---|---|---|
+| `src/ui/Hand.js` | `js/fx/ActionHand.js` | 콜백 계약(canAct · check · needsTarget · aimAt · centerOf · onCommit · onArm), 누름 → 12px 넘으면 끌기 / 탭이면 고르기, 들기 · 흔들기 트윈. N장 부채꼴 · 마우스 올리기 · 위로 끌어 쓰기 · 포인터 id 추적 · `pointerupoutside` · 누르는 자리 고정은 새로 |
+| `src/ui/cardFace.js` | `js/fx/ActionHand.js` `handTexture` | 캔버스에 2배로 굽기 · 이름 크기 자동 맞춤 |
+| `tests/lib/gameData.js` | `tests/lib/gameData.js` | 실제 data/를 게임 검사 함수로 읽는 방식 (내용은 새로) |
+| `tests/lib/autoplay.js`, `tests/battleSnapshot.test.js` | `tests/lib/snapshot.js` `computeSnapshot`, `tests/snapshot.test.js` | 스테이지 × 팀 × 시드 → 시작 덱 × 조우 × 시드 자동 전투 스냅샷 |
+| `src/scenes/battle/devAuto.js` | `dev/battle-ui-test.html`의 `?auto=` | 주소 옵션으로 자동 진행 (헤드리스 확인용) |
+
 ## 3. 참고만 (복사하지 않음 — 해당 단계에서 새로 작성)
 
 | 원본 | 언제 | 무엇을 참고 |
 |---|---|---|
-| `js/fx/ActionHand.js` | 2–3단계 손패 | 콜백 계약(`canAct` · `targetsOf` · `aimAt` · `onArm` · `onCommit` · `centerOf`), 누름 → 12px 넘으면 드래그 조준 / 탭하면 조준 대기, 들어 올림 · 흔들림 트윈, 캔버스에 구운 카드 앞면 + 이름 자동 맞춤. 원본은 2장 고정 · SP · 캐릭터 그림 크롭이라 N장 부채꼴로 새로 씀. 원본의 빈틈(`pointerupoutside` 미처리, 멀티터치 포인터 id 미추적)은 새 코드에서 처리 |
+| `js/fx/ActionHand.js` | 2단계 손패 → `src/ui/Hand.js` (위 표) | 콜백 계약(`canAct` · `targetsOf` · `aimAt` · `onArm` · `onCommit` · `centerOf`), 누름 → 12px 넘으면 드래그 조준 / 탭하면 조준 대기, 들어 올림 · 흔들림 트윈, 캔버스에 구운 카드 앞면 + 이름 자동 맞춤. 원본은 2장 고정 · SP · 캐릭터 그림 크롭이라 N장 부채꼴로 새로 씀. 원본의 빈틈(`pointerupoutside` 미처리, 멀티터치 포인터 id 미추적)은 새 코드에서 처리 |
 | `js/fx/BattleCard.js` `drawCrop` | 2단계 | 그림 일부를 캔버스에 잘라 그리기 |
 | `js/battle/effects/*.js`, `effects/index.js`, `vocab.json`, `engine.js checkRegistry` | 4단계 효과 처리기 | 효과 1개 = 파일 1개 + 등록 + vocab(`params {kind, min, max, default}` + `text` 템플릿) + 테스트, vocab ↔ 등록 일치 검사. 효과 본문은 속도 타임라인 · % 능력치 · 레벨 방어 공식에 묶여 있어 가져오지 않음 |
 | `js/battle/engine.js` | — | 가져오지 않음 (속도 타임라인 · SP · 궁극기 파티 전투 — 기획서 0-1 규칙 6) |

@@ -21,12 +21,34 @@
 - **순수 로직**(전투 · 덱 · 효과 · 맵 생성 · 보상 · 세이브 정리)은 DOM / Date.now / Math.random을 쓰지 않음 → 시드 난수(`src/systems/rng.js createRng`)로 테스트.
   런 시드를 세이브에 넣어 같은 런을 재현할 수 있게.
 - 전투 로직(`src/systems/battle`)은 Phaser와 분리: 로직은 상태만 바꾸고 이벤트를 남김 → 씬은 그 결과를 보고 연출.
-- **새 카드 효과** = `effects/<op>.js` 한 파일 + `effects/index.js` 등록 한 줄 + vocab 항목 + 테스트. 카드마다 함수를 만들지 않고 `effects[].op`를 해석하는 처리기 하나로 실행.
-- **id는 자동 발급**(`<종류>_<4자리>`, 8단계 개발 도구). id는 바꾸지 않음 — 정말 바꾸면 `data/id_aliases.json`에 남기고
-  세이브는 `src/systems/aliases.js remapSaveIds(raw, aliases, rules)`로 옮김. 세이브에 데이터에 없는 id가 있어도 지우지 않고 무시.
+- **새 카드 효과** = `src/systems/effects/<op>.js` 한 파일 + `effects/index.js` EFFECTS 한 줄 + 테스트 (+ 4단계부터 vocab 항목). 카드마다 함수를 만들지 않고 `effects[].op`를 해석하는 처리기 하나로 실행.
+- **id는 읽기 쉬운 소문자_밑줄**(`sword_slash`, `enemy_skeleton_swordsman` — 2026-12-03 사용자 결정, 기획서 예시와 같음). 한 번 배포한 id는 바꾸지 않음 —
+  정말 바꾸면 `data/id_aliases.json`에 남기고 세이브는 `src/systems/aliases.js remapSaveIds(raw, aliases, rules)`로 옮김. 세이브에 데이터에 없는 id가 있어도 지우지 않고 무시.
+  그림 에셋 id = 적은 적 id 그대로, 카드는 `card_<카드 id>`, 배경은 `bg_<이름>`.
 - 세이브는 `src/systems/saveStore.js createSaveStore` — 버전(`v`) + 한 칸씩 `migrations` + 깨지면 `_corrupt` 백업 + 500ms 디바운스.
   키: `labyrinth_save_v1`(진행 중인 런), `labyrinth_meta_v1`(해금). 구조를 바꾸면 version을 올리고 migration 추가 + 테스트.
 - 원본 저장소(`../MylittleGachaGame`)는 **읽기 전용**. import 금지 — 필요한 건 복사하고 `REUSED.md`에 기록.
+
+## 데이터 (data/*.json — 검사 `src/systems/data.js buildGameData`, 문제 0개를 `tests/data.test.js`가 확인)
+```
+balance.json   { player:{maxHp, energy, handSize, handMax}, battle:{maxTurns} }          // 조정 수치는 여기에만
+tags.json      { tags:[{id, color:'#rrggbb'}] }                                         // sword gun martial magic psi (이름은 ko.json tag.<id>)
+cards.json     { cards:[{ id, tag: 태그 id | null(공용), type: attack|skill|power, cost 0–9, target: enemy|none,
+                          rarity: basic|common|uncommon|rare, effects:[{op, value, hits?}], upgraded?:{cost?, effects?} }] }
+enemies.json   { enemies:[{ id, hp, tier, actions:{ <id>:{ intent: attack|defend|attackDefend|buff|debuff, effects:[…] } }, pattern:[action id…] }] }
+starters.json  { starters:[{id, deck:[카드 id ×10]}], testEncounter:[적 id] }            // 2단계 시험 전투용 (6단계에서 시작 장비 선택으로)
+```
+- 효과 op(지금): `damage`(대상, value × hits, 방어도가 먼저 막음) · `block`(쓰는 쪽) · `draw` · `gainEnergy` (플레이어만). 피해 카드는 target `enemy` 필수.
+- 문구: `card.<id>.name` / `card.<id>.desc`(`{damage} {hits} {block} {draw} {energy}` = 그 op의 첫 값, 강화하면 숫자만 바뀜 — `cards.js cardParams`),
+  `enemy.<id>.name`, `tag.<id>`, `cardType.<type>`, 화면 문구 `battle.*`.
+- 적: pattern 순서대로 행동하고 다음 행동을 머리 위에 예고(`cards.js intentOf` → 공격 수치 · 타수 · 방어도).
+
+## 전투 (`src/systems/battle/battle.js`, 순수 · 시드)
+- `createBattle({data, deck, enemies, seed, player?})` → `start() / play(uid, target) / endTurn()`이 **이벤트 목록**을 돌려줌 → 씬(`scenes/battle/BattleAnimator.js`)이 차례로 연출.
+  이벤트: turn · energy · draw · shuffle · play · discard · damage · block · blockReset · intent · enemyAction · death · end (파일 머리 주석).
+- 턴: 내 턴 시작 = 내 방어도 0 → 에너지 = 최대 → handSize장 뽑기. 턴 종료 = 손패 전부 버림 → 적마다 (방어도 0 → 예고한 행동) → 다음 예고 → 내 턴.
+  쓰는 카드는 효과가 끝난 뒤 버린 더미로 (효과로 섞여도 안 들어감). 뽑을 더미가 비면 버린 더미를 섞음, 손패 최대 handMax.
+- 회귀 스냅샷 `tests/snapshots/battle.json`: 시작 덱 × 시험 조우 × 시드 1~5 자동 전투(`tests/lib/autoplay.js`, 비용 높은 카드 먼저) 결과. 다르면 바뀐 줄 확인 → `node tests/run.js --update`.
 
 ## 폴더
 ```
@@ -48,6 +70,8 @@ tests/                브라우저 + Node 공용 테스트
 - 게임 실행: 저장소 루트에서 `python -m http.server` → `http://localhost:8000/`. 콘솔 `__lab.game`(localhost만).
 - 헤드리스 확인: 크롬 `--headless=new --virtual-time-budget=10000 --dump-dom "http://127.0.0.1:8000/?loop=timeout"` → `<body data-scene="Title">`.
   `?loop=timeout`(localhost만)은 Phaser 루프를 setTimeout으로 — 헤드리스는 requestAnimationFrame이 거의 안 돌아서. `--screenshot`도 같은 주소로.
+- 전투 바로 열기(localhost만): `?scene=battle[&seed=5][&auto=8|all]` — auto = 장면 입력 경로 그대로 N수 자동 진행(`scenes/battle/devAuto.js`), 끝나면 `<body data-auto="done" data-result="win">`.
+  헤드리스로 볼 때는 `?loop=timeout`도 같이. 콘솔 `__lab.battle`(상태) · `__lab.scene`.
 - 문구 · 글꼴 검사(Node 전용): `tests/texts.test.js`(키 누락 · 코드 속 한국어 문구), `tests/font.test.js`(ko.json 글자 ⊂ 글꼴).
 - 새 테스트 파일은 `tests/all.js`에 한 줄. 러너 `tests/lib/runner.js`(describe / it / expect), JSON 읽기 `tests/lib/load.js`, 스냅샷 비교 `tests/lib/snapshot.js`.
 - 개발 도구: `python -m unittest discover -s dev/tests -t dev` (저장소 루트에서).
@@ -58,7 +82,7 @@ tests/                브라우저 + Node 공용 테스트
 |---|---|---|
 | 0 | 재사용 부품 가져오기 (REUSED.md) | ✅ |
 | 1 | 뼈대: index.html, Boot → Title, 가로 화면 안내, i18n, 에셋 로더, Pages 배포 | ✅ |
-| 2 | 전투 최소판 | |
+| 2 | 전투 최소판 (시험 전투: 검사 덱 vs 해골 검사) | ✅ |
 | 3 | 무기 태그 시스템 | |
 | 4 | 효과 처리기 · 상태 이상 | |
 | 5 | 장신구 | |
@@ -68,6 +92,8 @@ tests/                브라우저 + Node 공용 테스트
 | 9 | 다듬기 | |
 
 ## 알아 둘 것
+- 손패 카드의 누르는 자리(zone)는 카드 컨테이너 밖에 두고 들려도 손패 자리에 남김 — 같이 움직이면 마우스 아래에서 카드가 도망가 깜빡임(2단계에서 실제 입력 시험으로 확인).
+- 헤드리스 크롬은 예전 JS 모듈을 캐시에서 씀 → 확인할 때 새 `--user-data-dir`. GitHub Pages도 10분 캐시라 배포 직후엔 새로고침이 필요할 수 있음.
 - 글꼴 `assets/fonts/Pretendard-*.subset.woff2`는 Pretendard 공식 서브셋(상용 한글 2,780자 + 영문). `tests/font.test.js`가 ko.json 글자가 다 있는지 검사 —
   실패하면 그 글자를 바꾸거나 전체 글꼴로 교체.
 - GitHub Pages: main 브랜치 루트를 그대로 배포(`.nojekyll`). `dev/` 파이썬 코드도 주소로 보이지만 실행은 안 되고 비밀 값은 `.gitignore`.

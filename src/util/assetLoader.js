@@ -56,7 +56,8 @@ export function validateManifest(json) {
 /** 순수: 대체 도형 모양 (색 · 글자) */
 export function placeholderSpec(id, category, label) {
   const c = PLACEHOLDER_COLORS[category] || DEFAULT_COLOR;
-  return { fill: c.fill, line: c.line, title: label || id, sub: label && label !== id ? id : category || '' };
+  // 배경은 그 위에 다른 것이 올라가므로 이름을 왼쪽 아래 구석에 작게
+  return { fill: c.fill, line: c.line, title: label || id, sub: label && label !== id ? id : category || '', corner: category === 'bg' };
 }
 
 let manifest = validateManifest({});
@@ -125,17 +126,20 @@ function drawPlaceholder(scene, key, w, h, spec) {
   ctx.lineTo(0, h);
   ctx.stroke();
   ctx.globalAlpha = 1;
-  const size = Math.max(14, Math.min(48, Math.round(Math.min(w, h) / 8)));
-  ctx.textAlign = 'center';
+  const size = spec.corner ? 22 : Math.max(14, Math.min(48, Math.round(Math.min(w, h) / 8)));
+  const x = spec.corner ? line * 4 : w / 2;
+  const y = spec.corner ? h - line * 4 - size * 1.4 : h / 2;
+  ctx.textAlign = spec.corner ? 'left' : 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#ffffff';
+  ctx.globalAlpha = spec.corner ? 0.5 : 1;
   ctx.font = `800 ${size}px ${FONT}`;
-  ctx.fillText(spec.title, w / 2, h / 2 - (spec.sub ? size * 0.4 : 0), w - line * 4);
+  ctx.fillText(spec.title, x, y - (spec.sub ? size * 0.4 : 0), w - line * 4);
   if (spec.sub) {
-    ctx.globalAlpha = 0.6;
+    ctx.globalAlpha *= 0.6;
     ctx.font = `700 ${Math.round(size * 0.55)}px ${FONT}`;
-    ctx.fillText(spec.sub, w / 2, h / 2 + size * 0.6, w - line * 4);
-    ctx.globalAlpha = 1;
+    ctx.fillText(spec.sub, x, y + size * 0.6, w - line * 4);
   }
+  ctx.globalAlpha = 1;
   tex.refresh();
 }

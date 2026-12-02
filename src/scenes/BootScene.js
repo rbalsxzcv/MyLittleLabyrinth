@@ -1,10 +1,11 @@
 // Boot: manifest 그림 · 아이콘을 불러오고 공용 텍스처(입자 · 아이콘 · 숫자 글꼴)를 만든 뒤 Title로
 // 글꼴 · 문구 · manifest는 src/main.js가 Game을 만들기 전에 이미 불러옴
 import { BT } from '../fx/theme.js';
-import { ensureFxTextures } from '../fx/textures.js';
+import { ensureFxTextures, ensureBattleTextures } from '../fx/textures.js';
 import { ensureNumberFonts } from '../fx/numberFont.js';
 import { preloadBattleIcons, ensureBattleIcons } from '../fx/icons.js';
 import { queueAssets } from '../util/assetLoader.js';
+import { devParams } from './battle/devAuto.js';
 
 const BAR = { w: 480, h: 10 };
 
@@ -27,8 +28,11 @@ export class BootScene extends Phaser.Scene {
 
   create() {
     ensureFxTextures(this);
+    ensureBattleTextures(this, { hand: { w: BT.card.w, h: BT.card.h } }, { radius: BT.card.radius });
     ensureBattleIcons(this);
     ensureNumberFonts(this);
-    this.scene.start('Title');
+    const dev = devParams(); // localhost: ?scene=battle → 바로 전투
+    if (dev.scene === 'battle') this.scene.start('Battle', { seed: dev.seed });
+    else this.scene.start('Title');
   }
 }
