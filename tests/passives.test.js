@@ -32,7 +32,7 @@ describe('passives — 무기 고유 효과', () => {
   it('전투 시작 시 상태 (권총: 탄환) + 발동 이벤트(든 손)', () => {
     const b = make(['wall'], { left: null, right: 'holster' });
     expect(b.state.player.statuses.bullet).toBe(2);
-    expect(b.startEvents.find((e) => e.type === 'passive')).toEqual({ type: 'passive', weapon: 'holster', hand: 'right' });
+    expect(b.startEvents.find((e) => e.type === 'passive')).toEqual({ type: 'passive', source: 'weapon', id: 'holster', hand: 'right' });
   });
 
   it('내 턴 시작마다 상태 (마도서: 마력)', () => {

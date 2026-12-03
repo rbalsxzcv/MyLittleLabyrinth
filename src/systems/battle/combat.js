@@ -23,7 +23,7 @@ export function createCombat({ state, data, rng, emit, hooks, checkEnd, onStatus
     emit({ type: 'damage', source, target: tgt.id, amount, blocked, hp: tgt.hp, block: tgt.block, ...(kind ? { kind } : {}) });
     if (tgt.hp <= 0) {
       emit({ type: 'death', target: tgt.id });
-      checkEnd();
+      if (!checkEnd() && tgt.side === 'enemy') hooks.run('kill', { unit: tgt }); // 사냥꾼의 증표 등
     }
   }
 
@@ -38,6 +38,7 @@ export function createCombat({ state, data, rng, emit, hooks, checkEnd, onStatus
       const bonus = mine ? hooks.sum('damageBonus', { src, tgt, card }) : 0;
       const pierce = mine ? hooks.any('pierce', { card }) : false;
       hit(src.id, tgt, attackDamage(base, src, tgt, pct, bonus), pierce);
+      hooks.run('attacked', { src, tgt }); // 가시 갑옷 등
     },
 
     /** 방어도로 못 막는 체력 감소 (출혈 등) */

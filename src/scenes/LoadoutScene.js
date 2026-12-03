@@ -1,17 +1,24 @@
 // 시험 장비 화면 (3단계): 시작 덱 + 왼손 · 오른손 무기를 골라 시험 전투로. 같은 덱으로 무기만 바꿔 봉인이 달라지는 걸 확인
 // 6단계에서 맵의 무기 교체 화면으로 이어짐 (장착 규칙은 src/systems/loadout.js equip · unequip 그대로)
 // 조작: 손 칸을 눌러 고름 → 무기를 누르면 그 칸에 장착 (양손 무기는 두 칸). 고른 칸을 한 번 더 누르면 비움
+// 5단계: 장신구 칸 줄 + '장신구 고르기' 창. 칸이 가득이면 바꾸기 창 (규칙은 src/systems/accessories.js)
+// 개발 주소(localhost): &acc=whetstone,hourglass (가진 장신구) · &open=picker (고르기 창) · &gain=<id> (얻기 → 가득이면 바꾸기 창)
 import { FONT, prefersReducedMotion } from '../fx/phaserHost.js';
 import { BT } from '../fx/theme.js';
 import { createMotion } from '../fx/motion.js';
 import { randomSeed } from '../systems/rng.js';
 import { activeTags, equip, unequip, isSealed, validateLoadout, twoHanded } from '../systems/loadout.js';
+import { gainAccessory, swapAccessory, dropAccessory, accessoryListIssues } from '../systems/accessories.js';
 import { getGameData } from '../util/gameData.js';
 import { textureFor } from '../util/assetLoader.js';
 import { t } from '../util/i18n.js';
 import { Button } from '../ui/Button.js';
 import { tagChips } from '../ui/tagChips.js';
 import { weaponDesc } from '../ui/WeaponHands.js';
+import { Toast } from '../ui/Toast.js';
+import { AccessorySlots } from '../ui/AccessorySlots.js';
+import { openAccessoryPicker, openAccessorySwap } from '../ui/AccessoryOverlay.js';
+import { devParams } from './battle/devAuto.js';
 
 const L = BT.loadout;
 const text = (size, color = BT.color.text, weight = BT.font.bold) => ({ fontFamily: FONT, fontSize: `${size}px`, fontStyle: weight, color, stroke: BT.color.textStroke, strokeThickness: 4 });
@@ -21,7 +28,7 @@ export class LoadoutScene extends Phaser.Scene {
     super('Loadout');
   }
 
-  /** @param {{starter?:string, loadout?:{left:string|null, right:string|null}}} data 전투에서 '장비 바꾸기'로 오면 그때 장비 그대로 */
+  /** @param {{starter?:string, loadout?:{left:string|null, right:string|null}, accessories?:string[]}} data 전투에서 '장비 바꾸기'로 오면 그때 장비 그대로 */
   create(data = {}) {
     document.body.dataset.scene = 'Loadout';
     const gd = getGameData();
@@ -31,6 +38,10 @@ export class LoadoutScene extends Phaser.Scene {
     this.starterId = starter.id;
     this.loadout = data.loadout && !validateLoadout(data.loadout, gd.weapons).length ? { ...data.loadout } : { ...starter.loadout };
     this.sel = 'right';
+    this.maxAcc = gd.balance.run.accessorySlots;
+    const acc = data.accessories || [];
+    this.accessories = accessoryListIssues(acc, gd.accessories, this.maxAcc).length ? [] : [...acc];
+    this.overlay = null;
 
     this.add.image(BT.W / 2, BT.H / 2, textureFor(this, 'bg_title', { category: 'bg', label: t('asset.bg_title') })).setDisplaySize(BT.W, BT.H).setAlpha(0.35);
     this.add.text(BT.W / 2, L.titleY, t('loadout.title'), text(40)).setOrigin(0.5);
@@ -57,18 +68,70 @@ export class LoadoutScene extends Phaser.Scene {
     this.add.text(BT.W / 2, L.bagY - L.tileH / 2 - 22, t('loadout.bag'), text(20, BT.color.textMid)).setOrigin(0.5);
     this.tiles = weapons.map((w, i) => this.tile(w, BT.W / 2 + (i - (weapons.length - 1) / 2) * L.tileGap, L.bagY));
 
+    // 장신구 칸 줄 (누르면 빼기) + 고르기 창
+    this.accSlots = new AccessorySlots(this, { y: L.accY, max: this.maxAcc, onSlot: (i) => this.dropAcc(i), onPick: () => this.openPicker() });
+    this.toast = new Toast(this, this.m);
+
     // 아래: 타이틀로 · 요약 · 전투 시작
     new Button(this, { x: 150, y: L.bottomY, w: 220, h: 64, size: 24, text: t('loadout.back'), onClick: () => this.scene.start('Title') });
     new Button(this, { x: BT.W - 170, y: L.bottomY, w: 260, h: 64, size: 26, text: t('loadout.start'), onClick: () => this.start() });
     this.summary = null;
 
-    this.input.keyboard?.on('keydown-ESC', () => this.scene.start('Title'));
-    this.input.keyboard?.on('keydown-ENTER', () => this.start());
+    this.input.keyboard?.on('keydown-ESC', () => (this.overlay ? this.closeOverlay() : this.scene.start('Title')));
+    this.input.keyboard?.on('keydown-ENTER', () => !this.overlay && this.start());
     this.refresh();
+    const dev = devParams();
+    if (dev.open === 'picker') this.openPicker();
+    else if (dev.gain) this.gainAcc(dev.gain);
   }
 
   start() {
-    this.scene.start('Battle', { starter: this.starterId, loadout: this.loadout, seed: randomSeed() });
+    this.scene.start('Battle', { starter: this.starterId, loadout: this.loadout, accessories: this.accessories, seed: randomSeed() });
+  }
+
+  // ── 장신구 ──
+  closeOverlay() {
+    this.overlay?.close();
+    this.overlay = null;
+  }
+
+  openPicker() {
+    this.closeOverlay();
+    this.overlay = openAccessoryPicker(this, this.m, {
+      defs: this.gd.accessories,
+      owned: this.accessories,
+      onPick: (id) => this.gainAcc(id),
+      onClose: () => (this.overlay = null),
+    });
+  }
+
+  /** 얻기: 빈 칸이면 넣고 창 닫기 · 이미 있으면 안내 · 가득이면 바꾸기 창 */
+  gainAcc(id) {
+    if (!this.gd.accessories.has(id)) return;
+    const r = gainAccessory(this.accessories, id, this.maxAcc);
+    if (r.result === 'duplicate') return this.toast.show(t('accessory.duplicate'));
+    this.closeOverlay();
+    if (r.result === 'added') {
+      this.accessories = r.list;
+      return this.refresh();
+    }
+    this.overlay = openAccessorySwap(this, this.m, {
+      defs: this.gd.accessories,
+      list: this.accessories,
+      newId: id,
+      onSwap: (i) => {
+        this.overlay = null;
+        this.accessories = swapAccessory(this.accessories, i, id);
+        this.refresh();
+      },
+      onGiveUp: () => (this.overlay = null),
+    });
+  }
+
+  dropAcc(i) {
+    if (this.overlay || !this.accessories[i]) return;
+    this.accessories = dropAccessory(this.accessories, i);
+    this.refresh();
   }
 
   pickStarter(id) {
@@ -157,6 +220,7 @@ export class LoadoutScene extends Phaser.Scene {
       const on = two ? tile.id === two : tile.id === this.loadout.left || tile.id === this.loadout.right;
       this.panel(tile.bg, L.tileW, L.tileH, on);
     }
+    this.accSlots.set(this.accessories);
     this.drawSummary();
   }
 

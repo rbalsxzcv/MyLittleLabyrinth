@@ -98,22 +98,33 @@ export const BT = Object.freeze({
   chip: { h: 26, gap: 6, padX: 10, size: 15 },
   // 시험 장비 화면 (3단계, 6단계 맵 무기 교체의 바탕)
   loadout: {
-    titleY: 46,
-    hintY: 90,
-    starterY: 156,
+    titleY: 40,
+    hintY: 80,
+    starterY: 136,
     starterW: 200,
     starterGap: 220,
-    slotY: 316,
+    slotY: 288,
     slotW: 320,
-    slotH: 180,
+    slotH: 170,
     slotGap: 480,
-    bagY: 506,
+    bagY: 472,
     tileW: 176,
-    tileH: 132,
+    tileH: 124,
     tileGap: 192,
-    tileArt: 64,
-    bottomY: 650,
-    descColor: '#ffd27a', // 무기 고유 효과 설명
+    tileArt: 56,
+    accY: 588, // 장신구 칸 줄 (5단계)
+    bottomY: 668,
+    descColor: '#ffd27a', // 무기 · 장신구 고유 효과 설명
+  },
+  // 장신구 (5단계): 전투 왼쪽 위 아이콘 줄 · 장비 화면 칸 줄 · 고르기/바꾸기 창
+  accessory: {
+    bar: { x: 44, y: 66, size: 52, gap: 62, pulse: 1.3 },
+    slot: { w: 210, h: 56, gap: 224, art: 40, labelX: 290, pickX: 1100 },
+    tile: { w: 228, h: 150, gap: 238, art: 52, desc: 14, wrap: 210 },
+    picker: { titleY: 96, hintY: 138, rowY: [290, 456], closeY: 620 },
+    swap: { titleY: 110, hintY: 156, newLabelY: 204, newY: 296, listY: 474, giveUpY: 622 },
+    dim: 0.82,
+    owned: 0x7affb8,
   },
   card: { w: 180, h: 252, res: 2, radius: 14, artH: 0.42, nameSize: 22, descSize: 18, costR: 22 },
 

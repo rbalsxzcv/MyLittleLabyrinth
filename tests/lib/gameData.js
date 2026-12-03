@@ -3,11 +3,12 @@
 import { loadJson } from './load.js';
 import { buildGameData } from '../../src/systems/data.js';
 
-const FILES = ['vocab', 'balance', 'tags', 'statuses', 'cards', 'weapons', 'enemies', 'starters'];
+const FILES = ['vocab', 'balance', 'tags', 'statuses', 'cards', 'weapons', 'accessories', 'enemies', 'starters'];
 
 // 작은 데이터도 효과 칸 규칙(vocab) · 상태 정의는 실제 파일을 씀 (동작 코드와 짝이라서)
 const VOCAB = await loadJson('data/vocab.json');
 const STATUSES = await loadJson('data/statuses.json');
+const ACCESSORIES = await loadJson('data/accessories.json'); // 장신구는 실제 것을 그대로 (고유 효과 시험용)
 
 let cached = null;
 export async function loadGameData() {
@@ -22,8 +23,9 @@ export function tinyData(over = {}) {
   return buildGameData({
     vocab: VOCAB,
     statuses: STATUSES,
-    balance: { player: { maxHp: 30, energy: 3, handSize: 5, handMax: 10 }, battle: { maxTurns: 20 }, status: { vulnerablePct: 50, weakPct: 25 } },
-    tags: { tags: [{ id: 'sword', color: '#ff0000' }, { id: 'gun', color: '#00ff00' }] },
+    accessories: ACCESSORIES,
+    balance: { player: { maxHp: 30, energy: 3, handSize: 5, handMax: 10 }, battle: { maxTurns: 20 }, status: { vulnerablePct: 50, weakPct: 25 }, run: { accessorySlots: 3 } },
+    tags: { tags: ['sword', 'gun', 'martial', 'magic', 'psi'].map((id) => ({ id, color: '#808080' })) }, // 실제 장신구가 쓰는 태그 전부
     weapons: {
       weapons: [
         { id: 'blade', hands: 1, tags: ['sword'] },
@@ -34,6 +36,8 @@ export function tinyData(over = {}) {
         { id: 'zweihander', hands: 2, tags: ['sword'], passives: [{ kind: 'tagDamage', tag: 'sword', value: 3 }] },
         { id: 'knife', hands: 1, tags: ['sword'], passives: [{ kind: 'zeroCostDraw', value: 1 }] },
         { id: 'buckler', hands: 1, tags: ['gun'], passives: [{ kind: 'blockBonus', value: 2 }] },
+        { id: 'fist', hands: 1, tags: ['martial'] },
+        { id: 'combo', hands: 1, tags: ['sword', 'martial'] },
         { id: 'rifle', hands: 2, tags: ['gun'], passives: [{ kind: 'pierce', tag: 'gun' }] },
         { id: 'tome', hands: 1, tags: ['gun'], passives: [{ kind: 'turnStatus', status: 'bullet', value: 1 }] },
       ],
@@ -51,6 +55,7 @@ export function tinyData(over = {}) {
         { id: 'shot', tag: 'gun', type: 'attack', cost: 0, target: 'enemy', rarity: 'basic', spend: { status: 'bullet', value: 1 }, effects: [{ op: 'damage', value: 5 }] },
         { id: 'reload', tag: null, type: 'skill', cost: 0, target: 'none', rarity: 'basic', effects: [{ op: 'applyStatus', status: 'bullet', value: 2, to: 'self' }] },
         { id: 'expose', tag: null, type: 'skill', cost: 0, target: 'enemy', rarity: 'basic', effects: [{ op: 'applyStatus', status: 'vulnerable', value: 2 }] },
+        { id: 'kick', tag: 'martial', type: 'attack', cost: 0, target: 'enemy', rarity: 'basic', effects: [{ op: 'damage', value: 3 }] },
         { id: 'sap', tag: null, type: 'skill', cost: 0, target: 'enemy', rarity: 'basic', effects: [{ op: 'applyStatus', status: 'weak', value: 1 }] },
       ],
     },

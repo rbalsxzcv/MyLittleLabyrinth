@@ -1,6 +1,7 @@
 {
   "statuses": [
     { "id": "strength", "kind": "buff", "decay": "none", "icon": "strength", "color": "#ffb13d" },
+    { "id": "sharpen", "kind": "buff", "decay": "none", "icon": "charge", "color": "#ffe14d" },
     { "id": "plating", "kind": "buff", "decay": "none", "icon": "shield", "color": "#9fd8ff" },
     { "id": "ammo_belt", "kind": "buff", "decay": "none", "icon": "bullet", "color": "#ffe9a8" },
     { "id": "mana_well", "kind": "buff", "decay": "none", "icon": "mana", "color": "#d8c2ff" },

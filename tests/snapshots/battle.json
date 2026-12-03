@@ -8,12 +8,84 @@
       "win t5 hp49"
     ]
   },
+  "swordsman:enemy_skeleton_swordsman+enemy_apprentice_witch acc:shell_necklace,dual_license,mixed_circuit": {
+    "auto": [
+      "win t6 hp44",
+      "win t6 hp55",
+      "win t8 hp44",
+      "win t7 hp58",
+      "win t5 hp49"
+    ]
+  },
+  "swordsman:enemy_skeleton_swordsman+enemy_apprentice_witch acc:seal_charm,whetstone,ammo_pouch": {
+    "auto": [
+      "win t6 hp44",
+      "win t6 hp55",
+      "win t6 hp56",
+      "win t6 hp58",
+      "win t4 hp51"
+    ]
+  },
+  "swordsman:enemy_skeleton_swordsman+enemy_apprentice_witch acc:mana_crystal,thorn_mail,hourglass": {
+    "auto": [
+      "win t5 hp45",
+      "win t6 hp61",
+      "win t5 hp49",
+      "win t5 hp50",
+      "win t4 hp48"
+    ]
+  },
+  "swordsman:enemy_skeleton_swordsman+enemy_apprentice_witch acc:hunter_token": {
+    "auto": [
+      "win t6 hp44",
+      "win t6 hp55",
+      "win t8 hp49",
+      "win t6 hp55",
+      "win t5 hp50"
+    ]
+  },
   "gunslinger:enemy_skeleton_swordsman+enemy_apprentice_witch": {
     "auto": [
       "win t8 hp53",
       "win t8 hp49",
       "win t7 hp45",
       "win t8 hp43",
+      "win t8 hp44"
+    ]
+  },
+  "gunslinger:enemy_skeleton_swordsman+enemy_apprentice_witch acc:shell_necklace,dual_license,mixed_circuit": {
+    "auto": [
+      "win t5 hp59",
+      "win t5 hp59",
+      "win t6 hp51",
+      "win t6 hp62",
+      "win t6 hp46"
+    ]
+  },
+  "gunslinger:enemy_skeleton_swordsman+enemy_apprentice_witch acc:seal_charm,whetstone,ammo_pouch": {
+    "auto": [
+      "win t8 hp53",
+      "win t6 hp51",
+      "win t6 hp45",
+      "win t6 hp50",
+      "win t6 hp56"
+    ]
+  },
+  "gunslinger:enemy_skeleton_swordsman+enemy_apprentice_witch acc:mana_crystal,thorn_mail,hourglass": {
+    "auto": [
+      "win t7 hp49",
+      "win t7 hp47",
+      "win t7 hp54",
+      "win t5 hp52",
+      "win t5 hp51"
+    ]
+  },
+  "gunslinger:enemy_skeleton_swordsman+enemy_apprentice_witch acc:hunter_token": {
+    "auto": [
+      "win t8 hp48",
+      "win t8 hp54",
+      "win t6 hp51",
+      "win t8 hp42",
       "win t8 hp44"
     ]
   },
@@ -24,6 +96,42 @@
       "win t6 hp67",
       "win t6 hp61",
       "win t9 hp61"
+    ]
+  },
+  "caster:enemy_skeleton_swordsman+enemy_apprentice_witch acc:shell_necklace,dual_license,mixed_circuit": {
+    "auto": [
+      "win t6 hp50",
+      "win t7 hp59",
+      "win t6 hp67",
+      "win t6 hp61",
+      "win t8 hp63"
+    ]
+  },
+  "caster:enemy_skeleton_swordsman+enemy_apprentice_witch acc:seal_charm,whetstone,ammo_pouch": {
+    "auto": [
+      "win t6 hp50",
+      "win t7 hp59",
+      "win t5 hp70",
+      "win t6 hp61",
+      "win t8 hp61"
+    ]
+  },
+  "caster:enemy_skeleton_swordsman+enemy_apprentice_witch acc:mana_crystal,thorn_mail,hourglass": {
+    "auto": [
+      "win t3 hp63",
+      "win t6 hp63",
+      "win t5 hp53",
+      "win t5 hp55",
+      "win t4 hp55"
+    ]
+  },
+  "caster:enemy_skeleton_swordsman+enemy_apprentice_witch acc:hunter_token": {
+    "auto": [
+      "win t6 hp50",
+      "win t7 hp61",
+      "win t6 hp67",
+      "win t5 hp59",
+      "win t9 hp59"
     ]
   }
 }

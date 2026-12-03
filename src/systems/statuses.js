@@ -10,6 +10,7 @@
  */
 export const STATUS_RULES = {
   strength: {},
+  sharpen: {}, // 다음 공격 카드 피해 +n (그 카드를 쓰고 나면 사라짐 — battle.js play)
   vulnerable: {},
   weak: {},
   bullet: {},
@@ -23,11 +24,11 @@ export const STATUS_RULES = {
 export const stacksOf = (unit, id) => unit?.statuses?.[id] || 0;
 
 /**
- * 공격 피해 = (기본 + 보너스 + 힘) × (약화면 1 − weakPct%) × (대상이 취약이면 1 + vulnerablePct%), 내림, 0 이상
+ * 공격 피해 = (기본 + 보너스 + 힘 + 예리함) × (약화면 1 − weakPct%) × (대상이 취약이면 1 + vulnerablePct%), 내림, 0 이상
  * @param {{vulnerablePct:number, weakPct:number}} pct balance.status
  */
 export function attackDamage(base, src, tgt, pct, bonus = 0) {
-  let v = base + bonus + stacksOf(src, 'strength');
+  let v = base + bonus + stacksOf(src, 'strength') + stacksOf(src, 'sharpen');
   if (stacksOf(src, 'weak') > 0) v *= (100 - pct.weakPct) / 100;
   if (stacksOf(tgt, 'vulnerable') > 0) v *= (100 + pct.vulnerablePct) / 100;
   return Math.max(0, Math.floor(v));

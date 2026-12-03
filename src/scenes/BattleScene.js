@@ -9,6 +9,7 @@ import { randomSeed } from '../systems/rng.js';
 import { createBattle } from '../systems/battle/battle.js';
 import { cardParams } from '../systems/battle/cards.js';
 import { loadoutFromIds, validateLoadout } from '../systems/loadout.js';
+import { accessoryListIssues } from '../systems/accessories.js';
 import { getGameData } from '../util/gameData.js';
 import { textureFor } from '../util/assetLoader.js';
 import { t } from '../util/i18n.js';
@@ -17,6 +18,8 @@ import { Hand } from '../ui/Hand.js';
 import { EnemyView } from '../ui/EnemyView.js';
 import { PlayerHud } from '../ui/PlayerHud.js';
 import { WeaponHands, weaponDesc } from '../ui/WeaponHands.js';
+import { AccessoryBar } from '../ui/AccessoryBar.js';
+import { accessoryTip } from '../ui/accessoryTile.js';
 import { Toast } from '../ui/Toast.js';
 import { Button } from '../ui/Button.js';
 import { BattleAnimator } from './battle/BattleAnimator.js';
@@ -29,7 +32,7 @@ export class BattleScene extends Phaser.Scene {
     super('Battle');
   }
 
-  /** @param {{seed?:number, starter?:string, loadout?:{left:string|null, right:string|null}, hands?:string[], restarted?:boolean}} data */
+  /** @param {{seed?:number, starter?:string, loadout?:{left:string|null, right:string|null}, hands?:string[], accessories?:string[], restarted?:boolean}} data */
   create(data = {}) {
     document.body.dataset.scene = 'Battle';
     delete document.body.dataset.result;
@@ -38,10 +41,14 @@ export class BattleScene extends Phaser.Scene {
     // 장착 무기: 장비 화면에서 고른 것 → 개발 주소 ?hands= → 시작 세트 기본 장비
     let loadout = data.loadout ?? (data.hands ? loadoutFromIds(data.hands, gd.weapons) : starter.loadout);
     if (validateLoadout(loadout, gd.weapons).length) loadout = starter.loadout;
+    // 장신구: 장비 화면에서 고른 것 (개발 주소 ?acc=). 틀리면 없이
+    let accessories = data.accessories || [];
+    if (accessoryListIssues(accessories, gd.accessories, gd.balance.run.accessorySlots).length) accessories = [];
     this.starterId = starter.id;
     this.loadout = loadout;
+    this.accessories = accessories;
     this.seed = data.seed ?? randomSeed();
-    this.battle = createBattle({ data: gd, deck: starter.deck, loadout, enemies: gd.testEncounter, seed: this.seed });
+    this.battle = createBattle({ data: gd, deck: starter.deck, loadout, accessories, enemies: gd.testEncounter, seed: this.seed });
     this.busy = true;
 
     const m = createMotion(this, { reduced: prefersReducedMotion() });
@@ -59,6 +66,7 @@ export class BattleScene extends Phaser.Scene {
 
     const weaponTip = (id) => this.toast.show(t('weapon.tip', { name: t(`weapon.${id}.name`), desc: weaponDesc(gd.weapons.get(id)) }));
     this.weapons = new WeaponHands(this, m, { loadout, weapons: gd.weapons, tags: gd.tags, onTap: weaponTip });
+    this.accessoryBar = new AccessoryBar(this, m, { ids: accessories, onTap: (id) => this.toast.show(accessoryTip(gd.accessories.get(id))) });
     this.hud = new PlayerHud(this, m, { onEndTurn: () => this.endTurn(), statusDefs: gd.statuses, onStatusTap: status.onTap });
     this.hud.setHp(this.battle.state.player.hp, this.battle.state.player.maxHp);
     this.hand = new Hand(this, m, arrow, {
@@ -83,6 +91,7 @@ export class BattleScene extends Phaser.Scene {
       hud: this.hud,
       hand: this.hand,
       weapons: this.weapons,
+      accessories: this.accessoryBar,
       enemies: this.enemies,
       battle: this.battle,
       cardTexture: (uid) => this.cardTexture(uid),
@@ -144,7 +153,10 @@ export class BattleScene extends Phaser.Scene {
 
   refresh() {
     const s = this.battle.state;
-    for (const uid of s.piles.hand) this.hand.setPlayable(uid, this.battle.canPlay(uid).ok, this.battle.isSealed(uid));
+    for (const uid of s.piles.hand) {
+      this.hand.setFace(uid, this.cardTexture(uid)); // 비용이 바뀌었으면 (탄피 목걸이 등) 새 앞면
+      this.hand.setPlayable(uid, this.battle.canPlay(uid).ok, this.battle.isSealed(uid));
+    }
     this.hud.setTurnEnabled(s.phase === 'player' && !this.busy);
   }
 
@@ -176,7 +188,7 @@ export class BattleScene extends Phaser.Scene {
       .text(BT.W / 2, 330, win ? t('battle.victoryHint', { turn: this.battle.state.turn }) : t('battle.defeatHint'), { fontFamily: FONT, fontSize: '26px', fontStyle: BT.font.body, color: BT.color.textMid })
       .setOrigin(0.5)
       .setDepth(d);
-    const keep = { starter: this.starterId, loadout: this.loadout };
+    const keep = { starter: this.starterId, loadout: this.loadout, accessories: this.accessories };
     const buttons = [
       ['battle.retry', () => this.scene.restart({ ...keep, seed: randomSeed(), restarted: true })],
       ['battle.changeLoadout', () => this.scene.start('Loadout', keep)],

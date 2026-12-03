@@ -51,6 +51,17 @@ describe('data — 실제 data/*.json', () => {
     expect(bad).toEqual([]);
   });
 
+  it('장신구 이름 · 설명 문구가 있고 {자리}는 고유 효과 칸으로 채워짐', () => {
+    const bad = [];
+    expect(data.accessories.size > 0).toBeTruthy();
+    for (const [id, a] of data.accessories) {
+      for (const k of [`accessory.${id}.name`, `accessory.${id}.desc`]) if (!(k in ko)) bad.push(`없는 문구 ${k}`);
+      const p = Object.assign({}, ...a.passives);
+      for (const [, name] of (ko[`accessory.${id}.desc`] || '').matchAll(/\{(\w+)\}/g)) if (p[name] === undefined) bad.push(`${id}: {${name}} 값 없음`);
+    }
+    expect(bad).toEqual([]);
+  });
+
   it('무기 · 시작 세트 이름 문구가 있음', () => {
     const keys = [...[...data.weapons.keys()].map((id) => `weapon.${id}.name`), ...[...data.starters.keys()].map((id) => `starter.${id}.name`)];
     expect(keys.filter((k) => !(k in ko))).toEqual([]);
@@ -79,12 +90,12 @@ describe('data — 실제 data/*.json', () => {
 describe('data — 검사 규칙', () => {
   it('모르는 op · 태그 · 패턴은 빼고 문제 목록에', () => {
     const d = tinyData({
-      cards: { cards: [{ id: 'x', tag: 'psi', type: 'attack', cost: 1, target: 'enemy', rarity: 'basic', effects: [{ op: 'explode', value: 1 }] }] },
+      cards: { cards: [{ id: 'x', tag: 'laser', type: 'attack', cost: 1, target: 'enemy', rarity: 'basic', effects: [{ op: 'explode', value: 1 }] }] },
       enemies: { enemies: [{ id: 'y', hp: 5, actions: { a: { intent: 'attack', effects: [{ op: 'damage', value: 1 }] } }, pattern: ['a', 'b'] }] },
     });
     expect(d.cards.size).toBe(0);
     expect(d.enemies.size).toBe(0);
-    expect(d.issues.some((s) => s.includes('psi')) && d.issues.some((s) => s.includes('explode')) && d.issues.some((s) => s.includes('b'))).toBeTruthy();
+    expect(d.issues.some((s) => s.includes('laser')) && d.issues.some((s) => s.includes('explode')) && d.issues.some((s) => s.includes('b'))).toBeTruthy();
   });
 
   it('피해 카드인데 대상이 없으면 문제', () => {
@@ -98,7 +109,7 @@ describe('data — 검사 규칙', () => {
         weapons: [
           { id: 'w1', hands: 3, tags: ['sword'] },
           { id: 'w2', hands: 1, tags: [] },
-          { id: 'w3', hands: 1, tags: ['psi'] },
+          { id: 'w3', hands: 1, tags: ['laser'] },
           { id: 'w4', hands: 2, tags: ['sword'] },
         ],
       },
@@ -137,7 +148,7 @@ describe('data — 검사 규칙', () => {
 
   it('무기 고유 효과 칸 · 상태 정의 검사', () => {
     const d = tinyData({
-      weapons: { weapons: [{ id: 'w', hands: 1, tags: ['sword'], passives: [{ kind: 'fly', value: 1 }] }, { id: 'v', hands: 1, tags: ['sword'], passives: [{ kind: 'tagDamage', tag: 'psi', value: 1 }] }] },
+      weapons: { weapons: [{ id: 'w', hands: 1, tags: ['sword'], passives: [{ kind: 'fly', value: 1 }] }, { id: 'v', hands: 1, tags: ['sword'], passives: [{ kind: 'tagDamage', tag: 'laser', value: 1 }] }] },
       statuses: { statuses: [{ id: 'mystery', kind: 'buff', decay: 'none', icon: 'buff', color: '#ffffff' }] },
       starters: { starters: [], testEncounter: ['dummy'] },
     });

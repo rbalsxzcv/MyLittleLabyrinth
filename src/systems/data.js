@@ -80,6 +80,26 @@ export function validateWeapons(json, refs) {
   return { weapons, issues };
 }
 
+const ACC_RARITIES = ['common', 'uncommon', 'rare'];
+
+/** data/accessories.json → { accessories: Map, issues } (고유 효과 칸은 vocab passives — 무기와 같은 kind) */
+export function validateAccessories(json, refs) {
+  const issues = [];
+  const accessories = new Map();
+  for (const a of json?.accessories || []) {
+    const id = a?.id;
+    const bad = [];
+    if (!ID_RE.test(id || '')) bad.push('bad id');
+    if (accessories.has(id)) bad.push('중복 id');
+    if (!ACC_RARITIES.includes(a?.rarity)) bad.push(`rarity ${a?.rarity}`);
+    if (!Array.isArray(a?.passives) || !a.passives.length) bad.push('passives 없음');
+    else bad.push(...passiveIssues(a.passives, 'passives', refs).map((s) => s.replace(/^passives: /, '')));
+    if (bad.length) issues.push(`accessory ${id}: ${bad.join(', ')}`);
+    else accessories.set(id, { id, rarity: a.rarity, passives: a.passives });
+  }
+  return { accessories, issues };
+}
+
 export function validateEnemies(json, refs) {
   const issues = [];
   const enemies = new Map();
@@ -128,10 +148,11 @@ export function validateBalance(json) {
   if (!isInt(json?.battle?.maxTurns, 1, 999)) issues.push('balance.battle.maxTurns: 1~999');
   if (!isInt(json?.status?.vulnerablePct, 0, 500)) issues.push('balance.status.vulnerablePct: 0~500');
   if (!isInt(json?.status?.weakPct, 0, 100)) issues.push('balance.status.weakPct: 0~100');
+  if (!isInt(json?.run?.accessorySlots, 1, 6)) issues.push('balance.run.accessorySlots: 1~6');
   return { balance: json, issues };
 }
 
-/** 전부 한 번에: { cards, weapons, statuses, enemies, tags, starters, testEncounter, balance, vocab, issues } */
+/** 전부 한 번에: { cards, weapons, accessories, statuses, enemies, tags, starters, testEncounter, balance, vocab, issues } */
 export function buildGameData(raw) {
   const vocab = raw.vocab || {};
   const t = validateTags(raw.tags);
@@ -139,6 +160,7 @@ export function buildGameData(raw) {
   const refs = { vocab, tags: t.tags, statuses: st.statuses };
   const c = validateCards(raw.cards, refs);
   const w = validateWeapons(raw.weapons, refs);
+  const a = validateAccessories(raw.accessories, refs);
   const e = validateEnemies(raw.enemies, refs);
   const s = validateStarters(raw.starters, c.cards, e.enemies, w.weapons);
   const b = validateBalance(raw.balance);
@@ -146,12 +168,13 @@ export function buildGameData(raw) {
     tags: t.tags,
     cards: c.cards,
     weapons: w.weapons,
+    accessories: a.accessories,
     statuses: st.statuses,
     enemies: e.enemies,
     starters: s.starters,
     testEncounter: s.testEncounter,
     balance: b.balance,
     vocab,
-    issues: [...vocabIssues(vocab), ...t.issues, ...st.issues, ...c.issues, ...w.issues, ...e.issues, ...s.issues, ...b.issues],
+    issues: [...vocabIssues(vocab), ...t.issues, ...st.issues, ...c.issues, ...w.issues, ...a.issues, ...e.issues, ...s.issues, ...b.issues],
   };
 }

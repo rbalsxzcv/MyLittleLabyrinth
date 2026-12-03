@@ -1,0 +1,14 @@
+{
+  "accessories": [
+    { "id": "shell_necklace", "rarity": "uncommon", "passives": [{ "kind": "tagFree", "tag": "gun", "every": 2 }] },
+    { "id": "dual_license", "rarity": "uncommon", "passives": [{ "kind": "tagCombo", "tag": "sword", "tag2": "martial", "value": 5 }] },
+    { "id": "mixed_circuit", "rarity": "rare", "passives": [{ "kind": "tagVariety", "count": 3, "value": 1 }] },
+    { "id": "seal_charm", "rarity": "rare", "passives": [{ "kind": "unsealOnce" }] },
+    { "id": "whetstone", "rarity": "common", "passives": [{ "kind": "startStatus", "status": "strength", "value": 1 }] },
+    { "id": "ammo_pouch", "rarity": "common", "passives": [{ "kind": "startStatus", "status": "bullet", "value": 2 }] },
+    { "id": "mana_crystal", "rarity": "common", "passives": [{ "kind": "startStatus", "status": "mana", "value": 2 }] },
+    { "id": "thorn_mail", "rarity": "uncommon", "passives": [{ "kind": "thorns", "value": 3 }] },
+    { "id": "hourglass", "rarity": "common", "passives": [{ "kind": "firstTurnDraw", "value": 2 }] },
+    { "id": "hunter_token", "rarity": "uncommon", "passives": [{ "kind": "killEnergy", "value": 1 }] }
+  ]
+}

@@ -2,5 +2,6 @@
 export function damage(ctx, eff, src, tgt, card) {
   if (!tgt || tgt.hp <= 0) return;
   const hits = Math.max(1, eff.hits || 1);
-  for (let i = 0; i < hits && tgt.hp > 0; i++) ctx.attack(src, tgt, eff.value, card);
+  // 가시 갑옷 등으로 때리는 쪽이 쓰러지거나 전투가 끝나면 남은 타수는 멈춤
+  for (let i = 0; i < hits && tgt.hp > 0 && src.hp > 0 && !ctx.isOver(); i++) ctx.attack(src, tgt, eff.value, card);
 }

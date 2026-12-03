@@ -12,5 +12,8 @@
   "status": {
     "vulnerablePct": 50,
     "weakPct": 25
+  },
+  "run": {
+    "accessorySlots": 3
   }
 }

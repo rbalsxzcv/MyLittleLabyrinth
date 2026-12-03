@@ -13,5 +13,6 @@ import './loadout.test.js';
 import './battle.test.js';
 import './effects.test.js';
 import './passives.test.js';
+import './accessories.test.js';
 import './data.test.js';
 import './battleSnapshot.test.js';

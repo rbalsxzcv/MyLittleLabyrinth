@@ -75,6 +75,12 @@ export class Hand {
     return this.cards.has(uid);
   }
 
+  /** 앞면 텍스처 바꾸기 (비용이 바뀐 카드 등). 같은 키면 아무것도 안 함 */
+  setFace(uid, texKey) {
+    const card = this.cards.get(uid);
+    if (card && card.face.texture.key !== texKey) card.face.setTexture(texKey);
+  }
+
   /** 쓸 수 있는 카드 = 초록 테두리, 못 쓰면 어둡게, 봉인이면 회색 + 도장 */
   setPlayable(uid, ok, sealed = false) {
     const card = this.cards.get(uid);

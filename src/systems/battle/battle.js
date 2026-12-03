@@ -8,11 +8,12 @@
 // 무기 (3단계): 장착 무기 태그에 없는 태그 카드는 '봉인' — 손패에 들어와도 못 쓰고 턴 끝에 다른 손패와 같이 버려짐 (기획서 3-3)
 // 상태 · 자원 · 파워 (4단계): 유닛마다 statuses {id: 수치} (src/systems/statuses.js). 카드 spend {status, value} = 자원 소모(부족하면 못 씀)
 //   파워 카드는 쓰면 버린 더미 대신 piles.powers로 (이번 전투에서 다시 안 나옴, 효과는 상태로 남음)
-//   무기 고유 효과는 후크 (src/systems/passives.js) — 5단계 장신구도 같은 후크
+//   무기 · 장신구 고유 효과는 후크 (src/systems/passives.js). 장신구가 카드 비용을 0으로 만들거나(free) 봉인을 풀(unseal) 수 있음
+//   → cardOf(uid).cost = 지금 실제 비용 (baseCost = 카드 원래 비용)
 //
 // 이벤트: turn{side,turn} · energy{value,max} · draw{uids} · shuffle{count} · play{uid,cardId,target,cost,hand} · discard{uids} · power{uid}
 //         damage{source,target,amount,blocked,hp,block,kind?} · block{target,amount,total} · blockReset{target} · status{target,status,value,delta}
-//         intent{enemy,intent} · enemyAction{enemy,action,intent} · passive{weapon,hand} · death{target} · end{result:'win'|'lose'}
+//         intent{enemy,intent} · enemyAction{enemy,action,intent} · passive{source:'weapon'|'accessory', id, hand?} · death{target} · end{result:'win'|'lose'}
 //   play.hand = 움직일 손 'left'|'right'|'both'|null (loadout.js handFor) · damage.kind = 'bleed' 등 (공격이 아닌 피해)
 import { createRng } from '../rng.js';
 import { createPiles, takeFromHand, discardHand } from './deck.js';
@@ -21,7 +22,7 @@ import { createCombat } from './combat.js';
 import { applyEffects } from '../effects/index.js';
 import { activeTags, emptyLoadout, handFor, isSealed, equippedWithHands } from '../loadout.js';
 import { attackDamage, stacksOf, statusTurnStart, statusTurnEnd } from '../statuses.js';
-import { createHooks, attachWeaponPassives } from '../passives.js';
+import { createHooks, attachPassives } from '../passives.js';
 
 /**
  * @param {object} o
@@ -31,8 +32,9 @@ import { createHooks, attachWeaponPassives } from '../passives.js';
  * @param {number} o.seed
  * @param {{hp?:number, maxHp?:number}} [o.player] 런에서 이어지는 체력 (없으면 balance 최대)
  * @param {{left:string|null, right:string|null}} [o.loadout] 장착 무기 (없으면 빈 손 → 태그 카드는 전부 봉인)
+ * @param {string[]} [o.accessories] 장신구 id (모르는 id는 무시)
  */
-export function createBattle({ data, deck, enemies, seed, player = {}, loadout = emptyLoadout() }) {
+export function createBattle({ data, deck, enemies, seed, player = {}, loadout = emptyLoadout(), accessories = [] }) {
   const B = data.balance.player;
   const rng = createRng(seed);
   const cards = {};
@@ -47,6 +49,7 @@ export function createBattle({ data, deck, enemies, seed, player = {}, loadout =
     seed,
     loadout: { ...emptyLoadout(), ...loadout },
     tags: [...tags],
+    accessories: accessories.filter((id) => data.accessories?.has(id)),
     turn: 0,
     phase: 'init', // init → player ⇄ enemy → won | lost
     player: { id: 'player', side: 'player', hp: Math.min(player.hp ?? maxHp, maxHp), maxHp, block: 0, energy: 0, maxEnergy: B.energy, statuses: {} },
@@ -69,10 +72,16 @@ export function createBattle({ data, deck, enemies, seed, player = {}, loadout =
 
   const unitOf = (id) => (id === 'player' ? state.player : state.enemies.find((e) => e.id === id));
   const living = () => state.enemies.filter((e) => e.hp > 0);
+  let hooks = null;
+  /** 카드 정의 + 강화 + 지금 비용 (장신구가 0으로 만들 수 있음) */
   const cardOf = (uid) => {
     const c = state.cards[uid];
-    return c ? resolveCard(data.cards.get(c.id), c.upgraded) : null;
+    if (!c) return null;
+    const card = resolveCard(data.cards.get(c.id), c.upgraded);
+    return { ...card, baseCost: card.cost, cost: hooks?.any('free', { card }) ? 0 : card.cost };
   };
+  /** 봉인이지만 장신구로 쓸 수 있으면 false */
+  const blockedBySeal = (card) => isSealed(card, tags) && !hooks.any('unseal', { card });
   const enemyAction = (e) => data.enemies.get(e.defId).actions[e.intent];
   /** 예고: 기본값 + 힘 · 약화 · 취약 보정 */
   const shownIntent = (e) => {
@@ -102,13 +111,17 @@ export function createBattle({ data, deck, enemies, seed, player = {}, loadout =
     return !!state.result;
   }
 
-  const hooks = createHooks();
+  hooks = createHooks();
   // 내 턴에 상태가 바뀌면 (약화 · 취약 · 힘) 적 예고 수치를 다시 보여 줌
   const ctx = createCombat({ state, data, rng, emit, hooks, checkEnd, onStatus: () => state.phase === 'player' && refreshIntents() });
-  attachWeaponPassives(
-    equippedWithHands(state.loadout, data.weapons),
-    { hooks, player: state.player, addStatus: ctx.addStatus, drawCards: ctx.drawCards },
-    (weapon, hand) => emit({ type: 'passive', weapon, hand }),
+  const passiveApi = { hooks, player: state.player, addStatus: ctx.addStatus, drawCards: ctx.drawCards, gainEnergy: ctx.gainEnergy, loseHp: ctx.loseHp, isOver: ctx.isOver };
+  for (const { weapon, hand } of equippedWithHands(state.loadout, data.weapons)) {
+    attachPassives([weapon], passiveApi, () => emit({ type: 'passive', source: 'weapon', id: weapon.id, hand }));
+  }
+  attachPassives(
+    state.accessories.map((id) => data.accessories.get(id)),
+    passiveApi,
+    (acc) => emit({ type: 'passive', source: 'accessory', id: acc.id }),
   );
 
   function startPlayerTurn() {
@@ -118,7 +131,7 @@ export function createBattle({ data, deck, enemies, seed, player = {}, loadout =
     ctx.resetBlock(state.player); // 방어도는 내 다음 턴 시작 시 사라짐 (기획서 3-5)
     statusTurnStart(state.player, data.statuses, ctx); // 출혈 · 철갑 · 탄띠 · 마력 샘
     if (checkEnd()) return;
-    hooks.run('turnStart');
+    hooks.run('turnStart', state.turn);
     state.player.energy = state.player.maxEnergy;
     emit({ type: 'energy', value: state.player.energy, max: state.player.maxEnergy });
     ctx.drawCards(B.handSize);
@@ -170,7 +183,7 @@ export function createBattle({ data, deck, enemies, seed, player = {}, loadout =
       if (state.phase !== 'player') return { ok: false, reason: 'phase' };
       if (!state.piles.hand.includes(uid)) return { ok: false, reason: 'notInHand' };
       const card = cardOf(uid);
-      if (isSealed(card, tags)) return { ok: false, reason: 'sealed' };
+      if (blockedBySeal(card)) return { ok: false, reason: 'sealed' };
       if (card.cost > state.player.energy) return { ok: false, reason: 'energy' };
       if (card.spend && stacksOf(state.player, card.spend.status) < card.spend.value) return { ok: false, reason: 'resource', status: card.spend.status, need: card.spend.value };
       if (target !== undefined && needsTarget(card) && !living().some((e) => e.id === target)) return { ok: false, reason: 'target' };
@@ -187,8 +200,11 @@ export function createBattle({ data, deck, enemies, seed, player = {}, loadout =
       takeFromHand(state.piles, uid);
       emit({ type: 'play', uid, cardId: card.id, target: tgt?.id ?? null, cost: card.cost, hand: handFor(card, state.loadout, data.weapons) });
       emit({ type: 'energy', value: state.player.energy, max: state.player.maxEnergy });
+      const unsealed = isSealed(card, tags); // 봉인 해제 부적으로 쓰는 중
+      const sharp = card.effects.some((e) => e.op === 'damage') ? stacksOf(state.player, 'sharpen') : 0;
       if (card.spend) ctx.addStatus(state.player, card.spend.status, -card.spend.value);
       applyEffects(ctx, card.effects, state.player, tgt, card);
+      if (sharp) ctx.addStatus(state.player, 'sharpen', -sharp); // 예리함은 공격 카드 한 장에만
       if (card.type === 'power') {
         state.piles.powers.push(uid);
         emit({ type: 'power', uid });
@@ -196,7 +212,7 @@ export function createBattle({ data, deck, enemies, seed, player = {}, loadout =
         state.piles.discard.push(uid);
         emit({ type: 'discard', uids: [uid] });
       }
-      if (!checkEnd()) hooks.run('cardPlayed', card); // 단검: 첫 0비용 카드 → 뽑기
+      if (!checkEnd()) hooks.run('cardPlayed', card, { unsealed }); // 단검 · 탄피 목걸이 · 혼합 회로 …
       return flush();
     },
 

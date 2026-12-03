@@ -1,6 +1,7 @@
 // 전투 이벤트 → 연출 (차례로 await). 전투 로직(src/systems/battle)이 돌려준 이벤트 목록을 받아 화면 부품을 움직임
 // 타격감 (기획서 2장): 피격 번쩍임 → 피해 숫자 → 가벼운 흔들림. 적 공격 때는 화면 가장자리가 붉게 번쩍임
 // 4단계: 상태 아이콘 줄 갱신(status) · 출혈 피해는 보라 숫자(damage.kind) · 파워 카드(power) · 무기 고유 효과 발동(passive)
+// 5단계: 장신구 발동(passive source 'accessory' → 왼쪽 위 아이콘)
 import { BT } from '../../fx/theme.js';
 import { t } from '../../util/i18n.js';
 
@@ -10,6 +11,7 @@ export class BattleAnimator {
   /**
    * @param {Phaser.Scene} scene
    * @param {{m:object, fx:object, hud:import('../../ui/PlayerHud.js').PlayerHud, hand:import('../../ui/Hand.js').Hand, weapons:import('../../ui/WeaponHands.js').WeaponHands,
+   *          accessories:import('../../ui/AccessoryBar.js').AccessoryBar,
    *          enemies:Map<string, import('../../ui/EnemyView.js').EnemyView>, battle:object, cardTexture:(uid:string)=>string, onEnd:(result:string)=>void}} ctx
    */
   constructor(scene, ctx) {
@@ -67,7 +69,8 @@ export class BattleAnimator {
       case 'power':
         return m.wait('fast');
       case 'passive':
-        this.c.weapons?.pulse(ev.hand);
+        if (ev.source === 'accessory') this.c.accessories?.pulse(ev.id);
+        else this.c.weapons?.pulse(ev.hand);
         return m.wait('fast');
       case 'block':
         if (ev.target === 'player') {

@@ -32,8 +32,8 @@ export class BootScene extends Phaser.Scene {
     ensureBattleIcons(this);
     ensureNumberFonts(this);
     const dev = devParams(); // localhost: ?scene=battle → 바로 전투
-    if (dev.scene === 'battle') this.scene.start('Battle', { seed: dev.seed, starter: dev.starter, hands: dev.hands });
-    else if (dev.scene === 'loadout') this.scene.start('Loadout', { starter: dev.starter });
+    if (dev.scene === 'battle') this.scene.start('Battle', { seed: dev.seed, starter: dev.starter, hands: dev.hands, accessories: dev.accessories });
+    else if (dev.scene === 'loadout') this.scene.start('Loadout', { starter: dev.starter, accessories: dev.accessories });
     else this.scene.start('Title');
   }
 }

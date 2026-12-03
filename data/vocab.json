@@ -1,66 +1,263 @@
 {
   "version": 1,
-  "note": "효과 op · 무기 고유 효과 kind의 칸 규칙. 게임 데이터 검사(src/systems/data.js)와 8단계 개발 도구 폼이 읽음. 새 op = effects/<op>.js + effects/index.js 한 줄 + 여기 한 항목 + 테스트",
+  "note": "효과 op · 고유 효과 kind(무기 · 장신구 공용)의 칸 규칙. 게임 데이터 검사(src/systems/data.js)와 8단계 개발 도구 폼이 읽음. 새 op = effects/<op>.js + effects/index.js 한 줄 + 여기 한 항목 + 테스트",
   "effects": {
     "damage": {
       "label": "피해 (대상, 방어도가 먼저 막음)",
       "target": "target",
       "params": {
-        "value": { "kind": "int", "min": 0, "max": 999, "label": "피해" },
-        "hits": { "kind": "int", "min": 1, "max": 20, "optional": true, "label": "타수" }
+        "value": {
+          "kind": "int",
+          "min": 0,
+          "max": 999,
+          "label": "피해"
+        },
+        "hits": {
+          "kind": "int",
+          "min": 1,
+          "max": 20,
+          "optional": true,
+          "label": "타수"
+        }
       }
     },
     "block": {
       "label": "방어도 (쓰는 쪽)",
       "target": "self",
-      "params": { "value": { "kind": "int", "min": 0, "max": 999, "label": "방어도" } }
+      "params": {
+        "value": {
+          "kind": "int",
+          "min": 0,
+          "max": 999,
+          "label": "방어도"
+        }
+      }
     },
     "draw": {
       "label": "카드 뽑기 (플레이어만)",
       "target": "self",
-      "params": { "value": { "kind": "int", "min": 0, "max": 10, "label": "장 수" } }
+      "params": {
+        "value": {
+          "kind": "int",
+          "min": 0,
+          "max": 10,
+          "label": "장 수"
+        }
+      }
     },
     "gainEnergy": {
       "label": "에너지 얻기 (플레이어만)",
       "target": "self",
-      "params": { "value": { "kind": "int", "min": 0, "max": 10, "label": "에너지" } }
+      "params": {
+        "value": {
+          "kind": "int",
+          "min": 0,
+          "max": 10,
+          "label": "에너지"
+        }
+      }
     },
     "applyStatus": {
       "label": "상태 걸기 / 얻기",
       "target": "param:to",
       "params": {
-        "status": { "kind": "status", "label": "상태" },
-        "value": { "kind": "int", "min": 1, "max": 99, "label": "수치" },
-        "to": { "kind": "enum", "of": ["target", "self"], "optional": true, "default": "target", "label": "누구에게" }
+        "status": {
+          "kind": "status",
+          "label": "상태"
+        },
+        "value": {
+          "kind": "int",
+          "min": 1,
+          "max": 99,
+          "label": "수치"
+        },
+        "to": {
+          "kind": "enum",
+          "of": [
+            "target",
+            "self"
+          ],
+          "optional": true,
+          "default": "target",
+          "label": "누구에게"
+        }
       }
     }
   },
   "passives": {
     "tagDamage": {
       "label": "태그 카드 피해 +",
-      "params": { "tag": { "kind": "tag", "label": "태그" }, "value": { "kind": "int", "min": 1, "max": 99, "label": "피해 +" } }
+      "params": {
+        "tag": {
+          "kind": "tag",
+          "label": "태그"
+        },
+        "value": {
+          "kind": "int",
+          "min": 1,
+          "max": 99,
+          "label": "피해 +"
+        }
+      }
     },
     "zeroCostDraw": {
       "label": "턴마다 첫 0비용 카드 사용 시 뽑기",
-      "params": { "value": { "kind": "int", "min": 1, "max": 5, "label": "장 수" } }
+      "params": {
+        "value": {
+          "kind": "int",
+          "min": 1,
+          "max": 5,
+          "label": "장 수"
+        }
+      }
     },
     "startStatus": {
       "label": "전투 시작 시 상태 얻기",
-      "params": { "status": { "kind": "status", "label": "상태" }, "value": { "kind": "int", "min": 1, "max": 99, "label": "수치" } }
+      "params": {
+        "status": {
+          "kind": "status",
+          "label": "상태"
+        },
+        "value": {
+          "kind": "int",
+          "min": 1,
+          "max": 99,
+          "label": "수치"
+        }
+      }
     },
     "turnStatus": {
       "label": "내 턴 시작마다 상태 얻기",
-      "params": { "status": { "kind": "status", "label": "상태" }, "value": { "kind": "int", "min": 1, "max": 99, "label": "수치" } }
+      "params": {
+        "status": {
+          "kind": "status",
+          "label": "상태"
+        },
+        "value": {
+          "kind": "int",
+          "min": 1,
+          "max": 99,
+          "label": "수치"
+        }
+      }
     },
     "blockBonus": {
       "label": "카드로 방어도를 얻을 때 +",
-      "params": { "value": { "kind": "int", "min": 1, "max": 99, "label": "방어도 +" } }
+      "params": {
+        "value": {
+          "kind": "int",
+          "min": 1,
+          "max": 99,
+          "label": "방어도 +"
+        }
+      }
     },
     "pierce": {
       "label": "태그 카드가 방어도 무시",
-      "params": { "tag": { "kind": "tag", "label": "태그" } }
+      "params": {
+        "tag": {
+          "kind": "tag",
+          "label": "태그"
+        }
+      }
+    },
+    "tagFree": {
+      "label": "태그 카드를 N번 쓸 때마다 다음 그 태그 카드 비용 0",
+      "params": {
+        "tag": {
+          "kind": "tag",
+          "label": "태그"
+        },
+        "every": {
+          "kind": "int",
+          "min": 1,
+          "max": 10,
+          "label": "몇 번마다"
+        }
+      }
+    },
+    "tagCombo": {
+      "label": "한 턴에 두 태그 카드를 모두 쓰면 예리함 (다음 공격 카드 피해 +)",
+      "params": {
+        "tag": {
+          "kind": "tag",
+          "label": "태그 1"
+        },
+        "tag2": {
+          "kind": "tag",
+          "label": "태그 2"
+        },
+        "value": {
+          "kind": "int",
+          "min": 1,
+          "max": 99,
+          "label": "피해 +"
+        }
+      }
+    },
+    "tagVariety": {
+      "label": "한 턴에 서로 다른 태그 카드 N종류 → 에너지",
+      "params": {
+        "count": {
+          "kind": "int",
+          "min": 2,
+          "max": 5,
+          "label": "종류 수"
+        },
+        "value": {
+          "kind": "int",
+          "min": 1,
+          "max": 5,
+          "label": "에너지"
+        }
+      }
+    },
+    "unsealOnce": {
+      "label": "전투마다 한 번 봉인 카드를 공용 카드처럼 사용",
+      "params": {}
+    },
+    "thorns": {
+      "label": "공격받을 때마다 공격한 적에게 피해 (방어도 무시)",
+      "params": {
+        "value": {
+          "kind": "int",
+          "min": 1,
+          "max": 99,
+          "label": "피해"
+        }
+      }
+    },
+    "firstTurnDraw": {
+      "label": "첫 턴에 카드 더 뽑기",
+      "params": {
+        "value": {
+          "kind": "int",
+          "min": 1,
+          "max": 5,
+          "label": "장 수"
+        }
+      }
+    },
+    "killEnergy": {
+      "label": "적을 쓰러뜨릴 때마다 에너지",
+      "params": {
+        "value": {
+          "kind": "int",
+          "min": 1,
+          "max": 5,
+          "label": "에너지"
+        }
+      }
     }
   },
-  "statusKinds": ["buff", "debuff", "resource"],
-  "decay": ["none", "turnStart", "turnEnd"]
+  "statusKinds": [
+    "buff",
+    "debuff",
+    "resource"
+  ],
+  "decay": [
+    "none",
+    "turnStart",
+    "turnEnd"
+  ]
 }
