@@ -2,12 +2,15 @@
 // - 마우스를 올리면 카드가 커지며 올라옴 (터치는 누르면)
 // - 대상 카드: 적 쪽으로 끌면 화살표 → 적 위에서 놓으면 사용 / 탭한 다음 적을 탭
 // - 대상 없는 카드: 위(playLine)로 끌어 올려 놓으면 사용 / 탭 두 번
-// - 쓸 수 없으면(에너지 부족 등) 흔들림 + onReject
+// - 쓸 수 없으면(에너지 부족 · 봉인 등) 흔들림 + onReject. 봉인 카드는 회색 + '봉인' 도장 (3단계)
 // 원본 참고: MylittleGachaGame js/fx/ActionHand.js (콜백 계약 · 누름 → 끌기/탭 판정). 원본이 놓친 포인터 id 추적 · pointerupoutside 처리 추가
+import { FONT } from '../fx/phaserHost.js';
 import { BT } from '../fx/theme.js';
+import { t } from '../util/i18n.js';
 
 const HC = BT.battle.hand;
 const C = BT.card;
+const SL = BT.sealed;
 
 export class Hand {
   /**
@@ -72,14 +75,24 @@ export class Hand {
     return this.cards.has(uid);
   }
 
-  /** 쓸 수 있는 카드 = 초록 테두리, 못 쓰면 어둡게 */
-  setPlayable(uid, ok) {
+  /** 쓸 수 있는 카드 = 초록 테두리, 못 쓰면 어둡게, 봉인이면 회색 + 도장 */
+  setPlayable(uid, ok, sealed = false) {
     const card = this.cards.get(uid);
     if (!card) return;
     card.playable = ok;
     card.glow.clear();
     if (ok) card.glow.lineStyle(4, 0x7affb8, 0.9).strokeRoundedRect(-C.w / 2 - 3, -C.h / 2 - 3, C.w + 6, C.h + 6, C.radius + 2);
     card.dim.setAlpha(ok ? 0 : 1);
+    if (sealed) card.face.setTint(SL.tint);
+    else card.face.clearTint();
+    if (sealed && !card.stamp) {
+      card.stamp = this.scene.add
+        .text(0, -C.h * 0.12, t('battle.sealedStamp'), { fontFamily: FONT, fontSize: `${SL.stampSize}px`, fontStyle: BT.font.bold, color: SL.stamp, stroke: BT.color.textStroke, strokeThickness: 6 })
+        .setOrigin(0.5)
+        .setAngle(SL.stampAngle);
+      card.c.add(card.stamp);
+    }
+    card.stamp?.setVisible(sealed);
   }
 
   /** 부채꼴 자리 계산 + 이동 (stagger = 차례로 날아오는 간격) */

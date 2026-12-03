@@ -1,27 +1,32 @@
 // 전투 로직 (순수 · 시드 난수 · Phaser 없음). 상태만 바꾸고 '이벤트' 목록을 돌려줌 → 씬이 그걸 보고 연출 (기획서 7장)
 //
-//   const b = createBattle({ data, deck: ['guard', …], enemies: ['enemy_skeleton_swordsman'], seed })
+//   const b = createBattle({ data, deck: ['guard', …], enemies: ['enemy_skeleton_swordsman'], seed, loadout: {left, right} })
 //   b.start()            → 이벤트 (첫 턴: 의도 · 에너지 · 뽑기)
 //   b.play(uid, target)  → 이벤트 (카드 사용)
 //   b.endTurn()          → 이벤트 (손패 버림 → 적 행동 → 다음 내 턴)
 //
-// 이벤트: turn{side,turn} · energy{value,max} · draw{uids} · shuffle{count} · play{uid,cardId,target,cost} · discard{uids}
+// 무기 (3단계): 장착 무기 태그에 없는 태그 카드는 '봉인' — 손패에 들어와도 못 쓰고 턴 끝에 다른 손패와 같이 버려짐 (기획서 3-3)
+//
+// 이벤트: turn{side,turn} · energy{value,max} · draw{uids} · shuffle{count} · play{uid,cardId,target,cost,hand} · discard{uids}
 //         damage{target,amount,blocked,hp,block} · block{target,amount,total} · blockReset{target} · intent{enemy,intent}
 //         enemyAction{enemy,action} · death{target} · end{result:'win'|'lose'}
+//         play.hand = 움직일 손 'left'|'right'|'both'|null (src/systems/loadout.js handFor)
 import { createRng } from '../rng.js';
 import { createPiles, drawCards, takeFromHand, discardHand } from './deck.js';
 import { resolveCard, needsTarget, intentOf } from './cards.js';
 import { applyEffects } from '../effects/index.js';
+import { activeTags, emptyLoadout, handFor, isSealed } from '../loadout.js';
 
 /**
  * @param {object} o
- * @param {{cards:Map, enemies:Map, balance:object}} o.data  (src/systems/data.js 결과)
+ * @param {{cards:Map, weapons:Map, enemies:Map, balance:object}} o.data  (src/systems/data.js 결과)
  * @param {Array<string|{id:string, upgraded?:boolean}>} o.deck
  * @param {string[]} o.enemies 적 정의 id (최대 3)
  * @param {number} o.seed
  * @param {{hp?:number, maxHp?:number}} [o.player] 런에서 이어지는 체력 (없으면 balance 최대)
+ * @param {{left:string|null, right:string|null}} [o.loadout] 장착 무기 (없으면 빈 손 → 태그 카드는 전부 봉인)
  */
-export function createBattle({ data, deck, enemies, seed, player = {} }) {
+export function createBattle({ data, deck, enemies, seed, player = {}, loadout = emptyLoadout() }) {
   const B = data.balance.player;
   const rng = createRng(seed);
   const cards = {};
@@ -31,8 +36,11 @@ export function createBattle({ data, deck, enemies, seed, player = {} }) {
     cards[`c${i + 1}`] = { uid: `c${i + 1}`, ...entry };
   });
   const maxHp = player.maxHp ?? B.maxHp;
+  const tags = activeTags(loadout, data.weapons);
   const state = {
     seed,
+    loadout: { ...emptyLoadout(), ...loadout },
+    tags: [...tags],
     turn: 0,
     phase: 'init', // init → player ⇄ enemy → won | lost
     player: { id: 'player', side: 'player', hp: Math.min(player.hp ?? maxHp, maxHp), maxHp, block: 0, energy: 0, maxEnergy: B.energy },
@@ -142,6 +150,7 @@ export function createBattle({ data, deck, enemies, seed, player = {} }) {
     state,
     cardOf,
     needsTarget: (uid) => needsTarget(cardOf(uid)),
+    isSealed: (uid) => isSealed(cardOf(uid), tags),
     intentOf: (enemyId) => {
       const e = unitOf(enemyId);
       return e && e.hp > 0 ? intentOf(enemyAction(e)) : null;
@@ -155,11 +164,12 @@ export function createBattle({ data, deck, enemies, seed, player = {} }) {
       return flush();
     },
 
-    /** @returns {{ok:true} | {ok:false, reason:'phase'|'notInHand'|'energy'|'target'}} */
+    /** @returns {{ok:true} | {ok:false, reason:'phase'|'notInHand'|'sealed'|'energy'|'target'}} */
     canPlay(uid, target) {
       if (state.phase !== 'player') return { ok: false, reason: 'phase' };
       if (!state.piles.hand.includes(uid)) return { ok: false, reason: 'notInHand' };
       const card = cardOf(uid);
+      if (isSealed(card, tags)) return { ok: false, reason: 'sealed' };
       if (card.cost > state.player.energy) return { ok: false, reason: 'energy' };
       if (target !== undefined && needsTarget(card) && !living().some((e) => e.id === target)) return { ok: false, reason: 'target' };
       return { ok: true };
@@ -173,7 +183,7 @@ export function createBattle({ data, deck, enemies, seed, player = {} }) {
       state.player.energy -= card.cost;
       // 쓰는 동안은 어느 더미에도 없음 → 효과로 뽑기 · 섞기를 해도 이 카드는 안 섞임. 끝나면 버린 더미로
       takeFromHand(state.piles, uid);
-      emit({ type: 'play', uid, cardId: card.id, target: tgt?.id ?? null, cost: card.cost });
+      emit({ type: 'play', uid, cardId: card.id, target: tgt?.id ?? null, cost: card.cost, hand: handFor(card, state.loadout, data.weapons) });
       emit({ type: 'energy', value: state.player.energy, max: state.player.maxEnergy });
       applyEffects(effectCtx, card.effects, state.player, tgt);
       state.piles.discard.push(uid);

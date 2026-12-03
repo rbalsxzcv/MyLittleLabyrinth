@@ -24,7 +24,7 @@
 - **새 카드 효과** = `src/systems/effects/<op>.js` 한 파일 + `effects/index.js` EFFECTS 한 줄 + 테스트 (+ 4단계부터 vocab 항목). 카드마다 함수를 만들지 않고 `effects[].op`를 해석하는 처리기 하나로 실행.
 - **id는 읽기 쉬운 소문자_밑줄**(`sword_slash`, `enemy_skeleton_swordsman` — 2026-12-03 사용자 결정, 기획서 예시와 같음). 한 번 배포한 id는 바꾸지 않음 —
   정말 바꾸면 `data/id_aliases.json`에 남기고 세이브는 `src/systems/aliases.js remapSaveIds(raw, aliases, rules)`로 옮김. 세이브에 데이터에 없는 id가 있어도 지우지 않고 무시.
-  그림 에셋 id = 적은 적 id 그대로, 카드는 `card_<카드 id>`, 배경은 `bg_<이름>`.
+  그림 에셋 id = 적은 적 id 그대로, 카드는 `card_<카드 id>`, 무기는 `weapon_<무기 id>`, 배경은 `bg_<이름>`.
 - 세이브는 `src/systems/saveStore.js createSaveStore` — 버전(`v`) + 한 칸씩 `migrations` + 깨지면 `_corrupt` 백업 + 500ms 디바운스.
   키: `labyrinth_save_v1`(진행 중인 런), `labyrinth_meta_v1`(해금). 구조를 바꾸면 version을 올리고 migration 추가 + 테스트.
 - 원본 저장소(`../MylittleGachaGame`)는 **읽기 전용**. import 금지 — 필요한 건 복사하고 `REUSED.md`에 기록.
@@ -35,17 +35,23 @@ balance.json   { player:{maxHp, energy, handSize, handMax}, battle:{maxTurns} } 
 tags.json      { tags:[{id, color:'#rrggbb'}] }                                         // sword gun martial magic psi (이름은 ko.json tag.<id>)
 cards.json     { cards:[{ id, tag: 태그 id | null(공용), type: attack|skill|power, cost 0–9, target: enemy|none,
                           rarity: basic|common|uncommon|rare, effects:[{op, value, hits?}], upgraded?:{cost?, effects?} }] }
+weapons.json   { weapons:[{ id, hands: 1|2, tags:[태그 id 1~2개] }] }                       // 고유 효과는 4~5단계에서
 enemies.json   { enemies:[{ id, hp, tier, actions:{ <id>:{ intent: attack|defend|attackDefend|buff|debuff, effects:[…] } }, pattern:[action id…] }] }
-starters.json  { starters:[{id, deck:[카드 id ×10]}], testEncounter:[적 id] }            // 2단계 시험 전투용 (6단계에서 시작 장비 선택으로)
+starters.json  { starters:[{id, loadout:{left, right}, deck:[카드 id ×10]}], testEncounter:[적 id] }  // 시험 전투용 (6단계에서 시작 장비 선택으로)
 ```
+- 로드아웃 `{left, right}` = 무기 id | null. **양손 무기는 두 칸에 같은 id** (한손 무기 두 칸 같은 id = 쌍단검도 됨, `hands`로 구분).
+  규칙은 `src/systems/loadout.js`: `equip / unequip`(양손 ↔ 한손 교체) · `activeTags`(장착 무기 태그 합) · `isSealed`(태그 카드인데 그 태그가 없음, 공용 카드는 항상 사용) · `handFor`(카드를 쓸 때 움직일 손).
+  시작 세트는 시작 장비만으로 덱의 태그 카드를 다 쓸 수 있어야 함 (`tests/data.test.js`).
 - 효과 op(지금): `damage`(대상, value × hits, 방어도가 먼저 막음) · `block`(쓰는 쪽) · `draw` · `gainEnergy` (플레이어만). 피해 카드는 target `enemy` 필수.
 - 문구: `card.<id>.name` / `card.<id>.desc`(`{damage} {hits} {block} {draw} {energy}` = 그 op의 첫 값, 강화하면 숫자만 바뀜 — `cards.js cardParams`),
-  `enemy.<id>.name`, `tag.<id>`, `cardType.<type>`, 화면 문구 `battle.*`.
+  `enemy.<id>.name`, `weapon.<id>.name`, `starter.<id>.name`, `tag.<id>`, `cardType.<type>`, 화면 문구 `battle.*` · `loadout.*`.
 - 적: pattern 순서대로 행동하고 다음 행동을 머리 위에 예고(`cards.js intentOf` → 공격 수치 · 타수 · 방어도).
 
 ## 전투 (`src/systems/battle/battle.js`, 순수 · 시드)
-- `createBattle({data, deck, enemies, seed, player?})` → `start() / play(uid, target) / endTurn()`이 **이벤트 목록**을 돌려줌 → 씬(`scenes/battle/BattleAnimator.js`)이 차례로 연출.
-  이벤트: turn · energy · draw · shuffle · play · discard · damage · block · blockReset · intent · enemyAction · death · end (파일 머리 주석).
+- `createBattle({data, deck, enemies, seed, player?, loadout?})` → `start() / play(uid, target) / endTurn()`이 **이벤트 목록**을 돌려줌 → 씬(`scenes/battle/BattleAnimator.js`)이 차례로 연출.
+  이벤트: turn · energy · draw · shuffle · play(`hand` = 움직일 손 left|right|both|null) · discard · damage · block · blockReset · intent · enemyAction · death · end (파일 머리 주석).
+- loadout을 안 주면 빈 손 → 태그 카드는 전부 봉인. `canPlay` 거절 이유: phase · notInHand · **sealed**(에너지보다 먼저) · energy · target.
+  봉인 카드는 손패에 회색 + '봉인' 도장으로 남았다가 턴 끝에 다른 손패와 같이 버려짐.
 - 턴: 내 턴 시작 = 내 방어도 0 → 에너지 = 최대 → handSize장 뽑기. 턴 종료 = 손패 전부 버림 → 적마다 (방어도 0 → 예고한 행동) → 다음 예고 → 내 턴.
   쓰는 카드는 효과가 끝난 뒤 버린 더미로 (효과로 섞여도 안 들어감). 뽑을 더미가 비면 버린 더미를 섞음, 손패 최대 handMax.
 - 회귀 스냅샷 `tests/snapshots/battle.json`: 시작 덱 × 시험 조우 × 시드 1~5 자동 전투(`tests/lib/autoplay.js`, 비용 높은 카드 먼저) 결과. 다르면 바뀐 줄 확인 → `node tests/run.js --update`.
@@ -54,10 +60,10 @@ starters.json  { starters:[{id, deck:[카드 id ×10]}], testEncounter:[적 id] 
 ```
 index.html            게임 진입점 (1단계)
 src/main.js           Phaser 설정 · 씬 등록 (1단계)
-src/scenes/           Boot, Title, Map, Battle, Reward, Shop, Rest, Event, Result
-src/systems/          rng, events, aliases, save(순수 부품), saveStore(저장소) / battle, deck, effects, statuses, relics, unlocks
+src/scenes/           Boot, Title, Loadout(시험 장비 — 6단계 맵 무기 교체의 바탕), Battle, (Map, Reward, Shop, Rest, Event, Result)
+src/systems/          rng, events, aliases, save(순수 부품), saveStore(저장소), data(데이터 검사), loadout(무기 장착) / battle, effects, (statuses, relics, unlocks)
 src/fx/               Phaser 연출 부품: phaserHost(글꼴 · 공용), theme(연출 수치), motion(트윈), textures, numberFont, battleFx, icons, TargetArrow
-src/ui/               카드, 손패, 체력바, 의도 아이콘 등 화면 부품
+src/ui/               카드(cardFace), 손패(Hand), 적(EnemyView), 체력 · 에너지(PlayerHud), 무기 든 손(WeaponHands), 태그 칩(tagChips) 등 화면 부품
 src/util/             i18n(t · format · applyDom), assetLoader(manifest + 대체 도형 textureFor), fullscreen
 data/  i18n/  assets/(manifest.json, fonts/)  js/vendor/  tools/asset-requests.json
 dev/                  로컬 개발 도구 (127.0.0.1 전용) — dev/README.md
@@ -70,7 +76,8 @@ tests/                브라우저 + Node 공용 테스트
 - 게임 실행: 저장소 루트에서 `python -m http.server` → `http://localhost:8000/`. 콘솔 `__lab.game`(localhost만).
 - 헤드리스 확인: 크롬 `--headless=new --virtual-time-budget=10000 --dump-dom "http://127.0.0.1:8000/?loop=timeout"` → `<body data-scene="Title">`.
   `?loop=timeout`(localhost만)은 Phaser 루프를 setTimeout으로 — 헤드리스는 requestAnimationFrame이 거의 안 돌아서. `--screenshot`도 같은 주소로.
-- 전투 바로 열기(localhost만): `?scene=battle[&seed=5][&auto=8|all]` — auto = 장면 입력 경로 그대로 N수 자동 진행(`scenes/battle/devAuto.js`), 끝나면 `<body data-auto="done" data-result="win">`.
+- 전투 바로 열기(localhost만): `?scene=battle[&seed=5][&starter=caster][&hands=dagger,pistol][&auto=8|all]` — hands = [왼손,오른손] (하나면 양손 무기는 두 칸 · 한손은 오른손, `none` = 빈 손),
+  auto = 장면 입력 경로 그대로 N수 자동 진행(`scenes/battle/devAuto.js`), 끝나면 `<body data-auto="done" data-result="win">`. 시험 장비 화면 바로: `?scene=loadout`.
   헤드리스로 볼 때는 `?loop=timeout`도 같이. 콘솔 `__lab.battle`(상태) · `__lab.scene`.
 - 문구 · 글꼴 검사(Node 전용): `tests/texts.test.js`(키 누락 · 코드 속 한국어 문구), `tests/font.test.js`(ko.json 글자 ⊂ 글꼴).
 - 새 테스트 파일은 `tests/all.js`에 한 줄. 러너 `tests/lib/runner.js`(describe / it / expect), JSON 읽기 `tests/lib/load.js`, 스냅샷 비교 `tests/lib/snapshot.js`.
@@ -83,7 +90,7 @@ tests/                브라우저 + Node 공용 테스트
 | 0 | 재사용 부품 가져오기 (REUSED.md) | ✅ |
 | 1 | 뼈대: index.html, Boot → Title, 가로 화면 안내, i18n, 에셋 로더, Pages 배포 | ✅ |
 | 2 | 전투 최소판 (시험 전투: 검사 덱 vs 해골 검사) | ✅ |
-| 3 | 무기 태그 시스템 | |
+| 3 | 무기 태그 시스템 (두 손 · 태그 합산 · 봉인 · 손 연출, 시험 장비 화면) | ✅ |
 | 4 | 효과 처리기 · 상태 이상 | |
 | 5 | 장신구 | |
 | 6 | 런 구조 | |

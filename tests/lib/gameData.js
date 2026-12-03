@@ -3,7 +3,7 @@
 import { loadJson } from './load.js';
 import { buildGameData } from '../../src/systems/data.js';
 
-const FILES = ['balance', 'tags', 'cards', 'enemies', 'starters'];
+const FILES = ['balance', 'tags', 'cards', 'weapons', 'enemies', 'starters'];
 
 let cached = null;
 export async function loadGameData() {
@@ -17,7 +17,14 @@ export async function loadGameData() {
 export function tinyData(over = {}) {
   return buildGameData({
     balance: { player: { maxHp: 30, energy: 3, handSize: 5, handMax: 10 }, battle: { maxTurns: 20 } },
-    tags: { tags: [{ id: 'sword', color: '#ff0000' }] },
+    tags: { tags: [{ id: 'sword', color: '#ff0000' }, { id: 'gun', color: '#00ff00' }] },
+    weapons: {
+      weapons: [
+        { id: 'blade', hands: 1, tags: ['sword'] },
+        { id: 'claymore', hands: 2, tags: ['sword'] },
+        { id: 'revolver', hands: 1, tags: ['gun'] },
+      ],
+    },
     cards: {
       cards: [
         { id: 'hit', tag: 'sword', type: 'attack', cost: 1, target: 'enemy', rarity: 'basic', effects: [{ op: 'damage', value: 6 }], upgraded: { effects: [{ op: 'damage', value: 9 }] } },
@@ -37,7 +44,7 @@ export function tinyData(over = {}) {
         },
       ],
     },
-    starters: { starters: [{ id: 's', deck: ['hit', 'wall'] }], testEncounter: ['dummy'] },
+    starters: { starters: [{ id: 's', loadout: { left: null, right: 'blade' }, deck: ['hit', 'wall'] }], testEncounter: ['dummy'] },
     ...over,
   });
 }

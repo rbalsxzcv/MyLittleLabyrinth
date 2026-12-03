@@ -8,7 +8,7 @@ const L = BT.battle;
 export class BattleAnimator {
   /**
    * @param {Phaser.Scene} scene
-   * @param {{m:object, fx:object, hud:import('../../ui/PlayerHud.js').PlayerHud, hand:import('../../ui/Hand.js').Hand,
+   * @param {{m:object, fx:object, hud:import('../../ui/PlayerHud.js').PlayerHud, hand:import('../../ui/Hand.js').Hand, weapons:import('../../ui/WeaponHands.js').WeaponHands,
    *          enemies:Map<string, import('../../ui/EnemyView.js').EnemyView>, battle:object, cardTexture:(uid:string)=>string, onEnd:(result:string)=>void}} ctx
    */
   constructor(scene, ctx) {
@@ -44,7 +44,10 @@ export class BattleAnimator {
         if (!m.reduced) await m.tween(hud.drawPile.c, { angle: { from: -12, to: 0 } }, 'base', 'pop');
         return;
       case 'draw': {
-        for (const uid of ev.uids) hand.add(uid, this.c.cardTexture(uid), L.drawPile);
+        for (const uid of ev.uids) {
+          hand.add(uid, this.c.cardTexture(uid), L.drawPile);
+          if (battle.isSealed(uid)) hand.setPlayable(uid, false, true); // 봉인은 들어올 때부터 회색
+        }
         hand.layout(40);
         this.syncPiles();
         return m.wait(ev.uids.length > 1 ? 'slow' : 'base');
@@ -79,9 +82,10 @@ export class BattleAnimator {
     }
   }
 
-  /** 사용한 카드: 손패에서 화면 가운데로 떠올랐다가 사라짐 (다음 효과 연출과 겹침) */
+  /** 사용한 카드: 손패에서 화면 가운데로 떠올랐다가 사라짐 (다음 효과 연출과 겹침) + 그 무기를 든 손이 앞으로 */
   async playCard(ev) {
-    const { m, hand } = this.c;
+    const { m, hand, weapons } = this.c;
+    weapons?.strike(ev.hand);
     const c = hand.take(ev.uid);
     hand.layout();
     if (!c) return;

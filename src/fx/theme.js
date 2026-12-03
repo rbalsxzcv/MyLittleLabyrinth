@@ -73,6 +73,42 @@ export const BT = Object.freeze({
     banner: { y: 300 },
     // 적 공격 때 화면 가장자리 붉은 번쩍임
     hurtFlash: { color: 0xff2030, alpha: 0.75, dur: 320 },
+    // 아래 양 끝 왼손 · 오른손 무기 (3단계). 양손 무기는 both 자리에 하나 크게 + 두 주먹
+    weapons: {
+      left: { x: 205, y: 566, angle: 14 },
+      right: { x: 1072, y: 566, angle: -14 },
+      both: { x: 1046, y: 594, angle: -26, scale: 1.1 },
+      size: 170, // 무기 그림 한 변
+      grip: 0.32, // 주먹 자리 = 그림 가운데에서 아래로 size × grip
+      fist: { r: 24, color: 0xd9a47a, line: 0x6a4430, gap: 30 }, // gap = 양손 무기 두 주먹 사이
+      arm: { w: 40, len: 220 },
+      chipsY: 652, // 무기 아래 태그 칩 (왼쪽은 체력 막대 바로 위)
+      emptyAlpha: 0.35,
+      // 카드를 쓰면 그 손이 화면 가운데 위로 찌르듯 나갔다 돌아옴
+      strike: { reach: 0.22, lift: 90, scale: 1.12 },
+    },
+  },
+  // 봉인 카드: 얼굴을 회색으로 + 가운데 비스듬한 도장
+  sealed: { tint: 0x77727f, stamp: '#ff8a8a', stampSize: 40, stampAngle: -14 },
+  // 태그 칩 (무기 · 장비 화면)
+  chip: { h: 26, gap: 6, padX: 10, size: 15 },
+  // 시험 장비 화면 (3단계, 6단계 맵 무기 교체의 바탕)
+  loadout: {
+    titleY: 46,
+    hintY: 90,
+    starterY: 156,
+    starterW: 200,
+    starterGap: 220,
+    slotY: 316,
+    slotW: 320,
+    slotH: 160,
+    slotGap: 480,
+    bagY: 506,
+    tileW: 176,
+    tileH: 132,
+    tileGap: 192,
+    tileArt: 64,
+    bottomY: 650,
   },
   card: { w: 180, h: 252, res: 2, radius: 14, artH: 0.42, nameSize: 22, descSize: 18, costR: 22 },
 

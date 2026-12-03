@@ -7,5 +7,23 @@
       "win t3 hp66",
       "win t4 hp56"
     ]
+  },
+  "gunslinger:enemy_skeleton_swordsman": {
+    "auto": [
+      "win t5 hp56",
+      "win t5 hp56",
+      "win t4 hp59",
+      "win t5 hp65",
+      "win t5 hp58"
+    ]
+  },
+  "caster:enemy_skeleton_swordsman": {
+    "auto": [
+      "win t5 hp57",
+      "win t5 hp59",
+      "win t5 hp69",
+      "win t4 hp59",
+      "win t5 hp62"
+    ]
   }
 }

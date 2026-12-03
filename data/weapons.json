@@ -1,0 +1,10 @@
+{
+  "weapons": [
+    { "id": "greatsword", "hands": 2, "tags": ["sword"] },
+    { "id": "dagger", "hands": 1, "tags": ["sword", "martial"] },
+    { "id": "pistol", "hands": 1, "tags": ["gun"] },
+    { "id": "grimoire", "hands": 1, "tags": ["magic"] },
+    { "id": "gauntlet", "hands": 1, "tags": ["martial", "psi"] },
+    { "id": "sniper_rifle", "hands": 2, "tags": ["gun"] }
+  ]
+}

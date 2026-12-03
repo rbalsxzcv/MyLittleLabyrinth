@@ -44,6 +44,66 @@
       "id": "sword_flurry", "tag": "sword", "type": "attack", "cost": 1, "target": "enemy", "rarity": "common",
       "effects": [{ "op": "damage", "value": 3, "hits": 2 }],
       "upgraded": { "effects": [{ "op": "damage", "value": 4, "hits": 2 }] }
+    },
+    {
+      "id": "gun_snap_shot", "tag": "gun", "type": "attack", "cost": 1, "target": "enemy", "rarity": "basic",
+      "effects": [{ "op": "damage", "value": 6 }],
+      "upgraded": { "effects": [{ "op": "damage", "value": 9 }] }
+    },
+    {
+      "id": "gun_double_tap", "tag": "gun", "type": "attack", "cost": 1, "target": "enemy", "rarity": "common",
+      "effects": [{ "op": "damage", "value": 3, "hits": 2 }],
+      "upgraded": { "effects": [{ "op": "damage", "value": 4, "hits": 2 }] }
+    },
+    {
+      "id": "gun_cover_fire", "tag": "gun", "type": "attack", "cost": 1, "target": "enemy", "rarity": "common",
+      "effects": [{ "op": "block", "value": 4 }, { "op": "damage", "value": 4 }],
+      "upgraded": { "effects": [{ "op": "block", "value": 6 }, { "op": "damage", "value": 6 }] }
+    },
+    {
+      "id": "gun_reload", "tag": "gun", "type": "skill", "cost": 0, "target": "none", "rarity": "common",
+      "effects": [{ "op": "draw", "value": 1 }],
+      "upgraded": { "effects": [{ "op": "draw", "value": 2 }] }
+    },
+    {
+      "id": "martial_jab", "tag": "martial", "type": "attack", "cost": 0, "target": "enemy", "rarity": "basic",
+      "effects": [{ "op": "damage", "value": 3 }],
+      "upgraded": { "effects": [{ "op": "damage", "value": 5 }] }
+    },
+    {
+      "id": "martial_kick", "tag": "martial", "type": "attack", "cost": 1, "target": "enemy", "rarity": "common",
+      "effects": [{ "op": "damage", "value": 8 }],
+      "upgraded": { "effects": [{ "op": "damage", "value": 11 }] }
+    },
+    {
+      "id": "martial_stance", "tag": "martial", "type": "skill", "cost": 1, "target": "none", "rarity": "common",
+      "effects": [{ "op": "block", "value": 7 }],
+      "upgraded": { "effects": [{ "op": "block", "value": 10 }] }
+    },
+    {
+      "id": "magic_bolt", "tag": "magic", "type": "attack", "cost": 1, "target": "enemy", "rarity": "basic",
+      "effects": [{ "op": "damage", "value": 6 }],
+      "upgraded": { "effects": [{ "op": "damage", "value": 9 }] }
+    },
+    {
+      "id": "magic_ward", "tag": "magic", "type": "skill", "cost": 1, "target": "none", "rarity": "common",
+      "effects": [{ "op": "block", "value": 6 }],
+      "upgraded": { "effects": [{ "op": "block", "value": 9 }] }
+    },
+    {
+      "id": "magic_flow", "tag": "magic", "type": "skill", "cost": 1, "target": "none", "rarity": "common",
+      "effects": [{ "op": "draw", "value": 1 }, { "op": "gainEnergy", "value": 1 }],
+      "upgraded": { "cost": 0 }
+    },
+    {
+      "id": "psi_push", "tag": "psi", "type": "attack", "cost": 1, "target": "enemy", "rarity": "basic",
+      "effects": [{ "op": "block", "value": 3 }, { "op": "damage", "value": 5 }],
+      "upgraded": { "effects": [{ "op": "block", "value": 5 }, { "op": "damage", "value": 7 }] }
+    },
+    {
+      "id": "psi_burst", "tag": "psi", "type": "attack", "cost": 2, "target": "enemy", "rarity": "common",
+      "effects": [{ "op": "damage", "value": 14 }],
+      "upgraded": { "effects": [{ "op": "damage", "value": 18 }] }
     }
   ]
 }

@@ -2,7 +2,18 @@
   "starters": [
     {
       "id": "swordsman",
+      "loadout": { "left": "greatsword", "right": "greatsword" },
       "deck": ["guard", "guard", "dodge", "breather", "sword_slash", "sword_slash", "sword_slash", "sword_thrust", "sword_parry", "sword_cleave"]
+    },
+    {
+      "id": "gunslinger",
+      "loadout": { "left": "dagger", "right": "pistol" },
+      "deck": ["guard", "guard", "dodge", "breather", "gun_snap_shot", "gun_snap_shot", "gun_double_tap", "sword_slash", "martial_jab", "martial_kick"]
+    },
+    {
+      "id": "caster",
+      "loadout": { "left": "grimoire", "right": "gauntlet" },
+      "deck": ["guard", "guard", "dodge", "breather", "magic_bolt", "magic_bolt", "magic_ward", "martial_jab", "psi_push", "psi_burst"]
     }
   ],
   "testEncounter": ["enemy_skeleton_swordsman"]

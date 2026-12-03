@@ -1,4 +1,4 @@
-// 전투 화면 (2단계: 시험 전투 — 시작 덱 '검사' vs 시험 조우). 로직은 src/systems/battle/battle.js, 연출은 battle/BattleAnimator.js
+// 전투 화면 (시험 전투 — 시작 덱 + 장착 무기 vs 시험 조우). 로직은 src/systems/battle/battle.js, 연출은 battle/BattleAnimator.js
 // 이 파일은 화면 부품을 만들고 입력(카드 사용 · 턴 종료)을 로직에 넘기는 일만 함
 import { FONT, prefersReducedMotion, fxQuality } from '../fx/phaserHost.js';
 import { BT } from '../fx/theme.js';
@@ -8,6 +8,7 @@ import { TargetArrow } from '../fx/TargetArrow.js';
 import { randomSeed } from '../systems/rng.js';
 import { createBattle } from '../systems/battle/battle.js';
 import { cardParams } from '../systems/battle/cards.js';
+import { loadoutFromIds, validateLoadout } from '../systems/loadout.js';
 import { getGameData } from '../util/gameData.js';
 import { textureFor } from '../util/assetLoader.js';
 import { t } from '../util/i18n.js';
@@ -15,26 +16,32 @@ import { cardTexture } from '../ui/cardFace.js';
 import { Hand } from '../ui/Hand.js';
 import { EnemyView } from '../ui/EnemyView.js';
 import { PlayerHud } from '../ui/PlayerHud.js';
+import { WeaponHands } from '../ui/WeaponHands.js';
 import { Toast } from '../ui/Toast.js';
 import { Button } from '../ui/Button.js';
 import { BattleAnimator } from './battle/BattleAnimator.js';
 import { devParams, isLocalHost, runDevAuto } from './battle/devAuto.js';
 
-const REJECT_TEXT = { energy: 'battle.notEnoughEnergy', target: 'battle.needTarget' };
+const REJECT_TEXT = { energy: 'battle.notEnoughEnergy', target: 'battle.needTarget', sealed: 'battle.sealed' };
 
 export class BattleScene extends Phaser.Scene {
   constructor() {
     super('Battle');
   }
 
-  /** @param {{seed?:number, starter?:string}} data */
+  /** @param {{seed?:number, starter?:string, loadout?:{left:string|null, right:string|null}, hands?:string[], restarted?:boolean}} data */
   create(data = {}) {
     document.body.dataset.scene = 'Battle';
     delete document.body.dataset.result;
     const gd = getGameData();
-    const starter = gd.starters.get(data.starter || 'swordsman') || [...gd.starters.values()][0];
+    const starter = gd.starters.get(data.starter) || [...gd.starters.values()][0];
+    // 장착 무기: 장비 화면에서 고른 것 → 개발 주소 ?hands= → 시작 세트 기본 장비
+    let loadout = data.loadout ?? (data.hands ? loadoutFromIds(data.hands, gd.weapons) : starter.loadout);
+    if (validateLoadout(loadout, gd.weapons).length) loadout = starter.loadout;
+    this.starterId = starter.id;
+    this.loadout = loadout;
     this.seed = data.seed ?? randomSeed();
-    this.battle = createBattle({ data: gd, deck: starter.deck, enemies: gd.testEncounter, seed: this.seed });
+    this.battle = createBattle({ data: gd, deck: starter.deck, loadout, enemies: gd.testEncounter, seed: this.seed });
     this.busy = true;
 
     const m = createMotion(this, { reduced: prefersReducedMotion() });
@@ -49,6 +56,7 @@ export class BattleScene extends Phaser.Scene {
     this.enemies = new Map(list.map((e, i) => [e.id, new EnemyView(this, m, e, BT.W / 2 + (i - (list.length - 1) / 2) * BT.battle.enemy.gap)]));
     for (const v of this.enemies.values()) v.zone.on('pointerdown', () => this.hand.tapTarget(v.id));
 
+    this.weapons = new WeaponHands(this, m, { loadout, weapons: gd.weapons, tags: gd.tags });
     this.hud = new PlayerHud(this, m, { onEndTurn: () => this.endTurn() });
     this.hud.setHp(this.battle.state.player.hp, this.battle.state.player.maxHp);
     this.hand = new Hand(this, m, arrow, {
@@ -58,7 +66,7 @@ export class BattleScene extends Phaser.Scene {
       aimAt: (x, y) => [...this.enemies.values()].find((v) => v.hp > 0 && v.contains(x, y))?.id ?? null,
       centerOf: (id) => this.enemies.get(id).center(),
       onCommit: (uid, target) => this.playCard(uid, target),
-      onReject: (uid, reason) => this.toast.show(t(REJECT_TEXT[reason] || 'battle.needTarget')),
+      onReject: (uid, reason) => this.toast.show(t(REJECT_TEXT[reason] || 'battle.needTarget', { tag: t(`tag.${this.battle.cardOf(uid)?.tag}`) })),
       onArm: (uid, targeted) => this.enemies.forEach((v) => v.setAimed(!!uid && targeted && v.hp > 0)),
       onAim: (id) => this.enemies.forEach((v) => v.setAimed(v.id === id)),
     });
@@ -72,6 +80,7 @@ export class BattleScene extends Phaser.Scene {
       fx,
       hud: this.hud,
       hand: this.hand,
+      weapons: this.weapons,
       enemies: this.enemies,
       battle: this.battle,
       cardTexture: (uid) => this.cardTexture(uid),
@@ -116,7 +125,7 @@ export class BattleScene extends Phaser.Scene {
 
   refresh() {
     const s = this.battle.state;
-    for (const uid of s.piles.hand) this.hand.setPlayable(uid, this.battle.canPlay(uid).ok);
+    for (const uid of s.piles.hand) this.hand.setPlayable(uid, this.battle.canPlay(uid).ok, this.battle.isSealed(uid));
     this.hud.setTurnEnabled(s.phase === 'player' && !this.busy);
   }
 
@@ -148,8 +157,13 @@ export class BattleScene extends Phaser.Scene {
       .text(BT.W / 2, 330, win ? t('battle.victoryHint', { turn: this.battle.state.turn }) : t('battle.defeatHint'), { fontFamily: FONT, fontSize: '26px', fontStyle: BT.font.body, color: BT.color.textMid })
       .setOrigin(0.5)
       .setDepth(d);
-    new Button(this, { x: BT.W / 2 - 170, y: 450, w: 300, h: 72, text: t('battle.retry'), onClick: () => this.scene.restart({ seed: randomSeed(), restarted: true }) }).setDepth(d + 1);
-    new Button(this, { x: BT.W / 2 + 170, y: 450, w: 300, h: 72, text: t('battle.toTitle'), onClick: () => this.scene.start('Title') }).setDepth(d + 1);
+    const keep = { starter: this.starterId, loadout: this.loadout };
+    const buttons = [
+      ['battle.retry', () => this.scene.restart({ ...keep, seed: randomSeed(), restarted: true })],
+      ['battle.changeLoadout', () => this.scene.start('Loadout', keep)],
+      ['battle.toTitle', () => this.scene.start('Title')],
+    ];
+    buttons.forEach(([key, onClick], i) => new Button(this, { x: BT.W / 2 + (i - 1) * 320, y: 450, w: 290, h: 72, text: t(key), onClick }).setDepth(d + 1));
     if (!this.m.reduced) this.m.tween(title, { scale: { from: 1.4, to: 1 } }, 'slow', 'pop');
     document.body.dataset.result = result;
   }

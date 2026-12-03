@@ -9,6 +9,7 @@ const data = tinyData();
 const types = (evs) => evs.map((e) => e.type);
 const handOf = (b) => b.state.piles.hand.map((u) => b.state.cards[u].id);
 const firstInHand = (b, id) => b.state.piles.hand.find((u) => b.state.cards[u].id === id);
+const SWORD = { left: null, right: 'blade' }; // 검술 태그 (tinyData)
 
 describe('battle — 더미', () => {
   it('섞기는 시드로 재현, 원본은 그대로', () => {
@@ -45,7 +46,7 @@ describe('battle — 카드 정의', () => {
 });
 
 describe('battle — 흐름', () => {
-  const make = (deck = ['hit', 'hit', 'hit', 'wall', 'wall', 'big', 'think'], seed = 7) => createBattle({ data, deck, enemies: ['dummy'], seed });
+  const make = (deck = ['hit', 'hit', 'hit', 'wall', 'wall', 'big', 'think'], seed = 7) => createBattle({ data, deck, enemies: ['dummy'], seed, loadout: SWORD });
 
   it('시작: 의도 → 내 턴 → 에너지 3 → 5장 뽑기', () => {
     const b = make();
@@ -140,5 +141,52 @@ describe('battle — 흐름', () => {
     const ev = b.endTurn();
     expect(ev[ev.length - 1]).toEqual({ type: 'end', result: 'lose' });
     expect(b.state.player.hp).toBe(0);
+  });
+});
+
+describe('battle — 무기 · 봉인', () => {
+  const make = (loadout, deck = ['hit', 'hit', 'wall', 'wall', 'hit']) => createBattle({ data, deck, enemies: ['dummy'], seed: 3, loadout });
+
+  it('빈 손: 태그 카드는 봉인(에너지보다 먼저), 공용 카드는 사용', () => {
+    const b = make(undefined);
+    b.start();
+    expect(b.state.tags).toEqual([]);
+    const hit = firstInHand(b, 'hit');
+    const wall = firstInHand(b, 'wall');
+    expect(b.canPlay(hit)).toEqual({ ok: false, reason: 'sealed' });
+    expect(b.isSealed(hit)).toBe(true);
+    expect(b.play(hit, 'e0')).toEqual([]);
+    expect(b.isSealed(wall)).toBe(false);
+    expect(b.canPlay(wall).ok).toBe(true);
+  });
+
+  it('다른 태그 무기만 들면 봉인 · 맞는 무기면 사용', () => {
+    const gun = make({ left: 'revolver', right: null });
+    gun.start();
+    expect(gun.canPlay(firstInHand(gun, 'hit')).reason).toBe('sealed');
+    const both = make({ left: 'revolver', right: 'blade' });
+    both.start();
+    expect(both.state.tags.sort()).toEqual(['gun', 'sword']);
+    expect(both.canPlay(firstInHand(both, 'hit')).ok).toBe(true);
+  });
+
+  it('봉인 카드는 손패에 남았다가 턴 끝에 버린 더미로', () => {
+    const b = make(undefined);
+    b.start();
+    const sealed = b.state.piles.hand.filter((u) => b.isSealed(u));
+    expect(sealed.length > 0).toBeTruthy();
+    b.endTurn();
+    for (const u of sealed) expect(b.state.piles.discard.includes(u) || b.state.piles.hand.includes(u)).toBeTruthy();
+    expect(b.state.piles.discard.length + b.state.piles.hand.length + b.state.piles.draw.length).toBe(5);
+  });
+
+  it('play 이벤트의 hand: 그 태그 무기를 든 손 · 양손 무기 = both · 공용 = null', () => {
+    const one = make({ left: 'blade', right: 'revolver' });
+    one.start();
+    expect(one.play(firstInHand(one, 'hit'), 'e0')[0].hand).toBe('left');
+    expect(one.play(firstInHand(one, 'wall'))[0].hand).toBe(null);
+    const two = make({ left: 'claymore', right: 'claymore' });
+    two.start();
+    expect(two.play(firstInHand(two, 'hit'), 'e0')[0].hand).toBe('both');
   });
 });

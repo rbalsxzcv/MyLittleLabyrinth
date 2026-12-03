@@ -1,6 +1,7 @@
 // 게임 데이터 검사 · 정리 (순수): data/*.json → Map + 문제 목록
 // 문제 있는 항목은 빼고 계속 (게임은 돌아가게), 문제 목록은 테스트(tests/data.test.js)가 0개인지 확인
 import { EFFECTS } from './effects/index.js';
+import { validateLoadout } from './loadout.js';
 
 export const ID_RE = /^[a-z0-9_]{1,64}$/;
 const CARD_TYPES = ['attack', 'skill', 'power'];
@@ -65,6 +66,26 @@ export function validateCards(json, tags) {
   return { cards, issues };
 }
 
+/** @param {Map} tags validateTags 결과 */
+export function validateWeapons(json, tags) {
+  const issues = [];
+  const weapons = new Map();
+  for (const w of json?.weapons || []) {
+    const id = w?.id;
+    const bad = [];
+    if (!ID_RE.test(id || '')) bad.push('bad id');
+    if (weapons.has(id)) bad.push('중복 id');
+    if (w?.hands !== 1 && w?.hands !== 2) bad.push('hands는 1 또는 2');
+    const t = Array.isArray(w?.tags) ? w.tags : [];
+    if (t.length < 1 || t.length > 2) bad.push('tags는 1~2개');
+    for (const tag of t) if (!tags.has(tag)) bad.push(`모르는 tag ${tag}`);
+    if (new Set(t).size !== t.length) bad.push('tags 중복');
+    if (bad.length) issues.push(`weapon ${id}: ${bad.join(', ')}`);
+    else weapons.set(id, { id, hands: w.hands, tags: [...t] });
+  }
+  return { weapons, issues };
+}
+
 export function validateEnemies(json) {
   const issues = [];
   const enemies = new Map();
@@ -88,14 +109,16 @@ export function validateEnemies(json) {
   return { enemies, issues };
 }
 
-export function validateStarters(json, cards, enemies) {
+export function validateStarters(json, cards, enemies, weapons) {
   const issues = [];
   const starters = new Map();
   for (const s of json?.starters || []) {
     const missing = (s?.deck || []).filter((id) => !cards.has(id));
+    const loadoutIssues = s?.loadout ? validateLoadout(s.loadout, weapons) : ['loadout 없음'];
     if (!ID_RE.test(s?.id || '') || !Array.isArray(s.deck) || !s.deck.length) issues.push(`starter ${s?.id}: bad`);
     else if (missing.length) issues.push(`starter ${s.id}: 없는 카드 ${missing.join(', ')}`);
-    else starters.set(s.id, s);
+    else if (loadoutIssues.length) issues.push(`starter ${s.id}: ${loadoutIssues.join(', ')}`);
+    else starters.set(s.id, { ...s, loadout: { left: s.loadout.left ?? null, right: s.loadout.right ?? null } });
   }
   const testEncounter = (json?.testEncounter || []).filter((id) => enemies.has(id));
   if (!testEncounter.length) issues.push('testEncounter: 적 없음');
@@ -112,20 +135,22 @@ export function validateBalance(json) {
   return { balance: json, issues };
 }
 
-/** 전부 한 번에: { cards, enemies, tags, starters, testEncounter, balance, issues } */
+/** 전부 한 번에: { cards, weapons, enemies, tags, starters, testEncounter, balance, issues } */
 export function buildGameData(raw) {
   const t = validateTags(raw.tags);
   const c = validateCards(raw.cards, t.tags);
+  const w = validateWeapons(raw.weapons, t.tags);
   const e = validateEnemies(raw.enemies);
-  const s = validateStarters(raw.starters, c.cards, e.enemies);
+  const s = validateStarters(raw.starters, c.cards, e.enemies, w.weapons);
   const b = validateBalance(raw.balance);
   return {
     tags: t.tags,
     cards: c.cards,
+    weapons: w.weapons,
     enemies: e.enemies,
     starters: s.starters,
     testEncounter: s.testEncounter,
     balance: b.balance,
-    issues: [...t.issues, ...c.issues, ...e.issues, ...s.issues, ...b.issues],
+    issues: [...t.issues, ...c.issues, ...w.issues, ...e.issues, ...s.issues, ...b.issues],
   };
 }

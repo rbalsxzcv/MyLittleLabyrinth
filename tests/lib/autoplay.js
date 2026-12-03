@@ -21,12 +21,12 @@ export function autoPlay(battle, maxSteps = 2000) {
   return `${s.result || 'timeout'} t${s.turn} hp${s.player.hp}`;
 }
 
-/** 스냅샷: { 'starter:적들': { auto: [시드마다 결과] } } */
+/** 스냅샷: { 'starter:적들': { auto: [시드마다 결과] } } — 시작 세트의 시작 장비로 */
 export function computeBattleSnapshot(data, seeds) {
   const out = {};
   for (const [sid, starter] of data.starters) {
     const key = `${sid}:${data.testEncounter.join('+')}`;
-    out[key] = { auto: seeds.map((seed) => autoPlay(createBattle({ data, deck: starter.deck, enemies: data.testEncounter, seed }))) };
+    out[key] = { auto: seeds.map((seed) => autoPlay(createBattle({ data, deck: starter.deck, loadout: starter.loadout, enemies: data.testEncounter, seed }))) };
   }
   return out;
 }
