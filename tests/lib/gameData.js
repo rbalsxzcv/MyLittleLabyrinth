@@ -3,7 +3,7 @@
 import { loadJson } from './load.js';
 import { buildGameData } from '../../src/systems/data.js';
 
-const FILES = ['vocab', 'balance', 'tags', 'statuses', 'cards', 'weapons', 'accessories', 'enemies', 'starters'];
+const FILES = ['vocab', 'balance', 'tags', 'statuses', 'cards', 'weapons', 'accessories', 'enemies', 'encounters', 'starters'];
 
 // 작은 데이터도 효과 칸 규칙(vocab) · 상태 정의는 실제 파일을 씀 (동작 코드와 짝이라서)
 const VOCAB = await loadJson('data/vocab.json');

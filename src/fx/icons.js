@@ -20,6 +20,8 @@ export const ICON_NAMES = [
   'bullet', 'mana',
   // 화면 · 조작
   'hp', 'crystal', 'aim', 'passive', 'cycle', 'pause', 'speed', 'skip',
+  // 런 (6단계): 골드 · 맵 칸 종류
+  'coin', 'bag', 'chest', 'question',
 ];
 /** preload 단계: 그림 파일 목록을 읽고, 목록에 있는 그림만 불러옴 */
 export function preloadBattleIcons(scene) {
@@ -201,6 +203,36 @@ const DRAW = {
   skip: (g) => {
     g.fillTriangle(8, 10, 40, C, 8, 54);
     g.fillRoundedRect(44, 10, 11, 44, 3);
+  },
+  // 골드: 동전 (안쪽 테)
+  coin: (g) => {
+    g.fillCircle(C, C, 27);
+    g.lineStyle(4, 0x000000, 0.35);
+    g.strokeCircle(C, C, 18);
+  },
+  // 상점: 손잡이 달린 가방
+  bag: (g) => {
+    g.fillRoundedRect(10, 24, 44, 34, 7);
+    g.lineStyle(6, 0xffffff, 1);
+    g.beginPath();
+    g.arc(C, 25, 11, Math.PI, Math.PI * 2);
+    g.strokePath();
+  },
+  // 보물: 상자 (뚜껑 줄 + 자물쇠)
+  chest: (g) => {
+    g.fillRoundedRect(8, 18, 48, 38, 6);
+    dark(g);
+    g.fillRect(8, 31, 48, 4);
+    g.fillRoundedRect(27, 28, 10, 14, 2);
+  },
+  // 이벤트: 물음표
+  question: (g) => {
+    g.lineStyle(9, 0xffffff, 1);
+    g.beginPath();
+    g.arc(C, 22, 13, Math.PI * 1.05, Math.PI * 2.5);
+    g.strokePath();
+    g.fillRect(C - 4.5, 33, 9, 12);
+    g.fillCircle(C, 54, 6);
   },
 };
 

@@ -6,6 +6,8 @@ import { ensureNumberFonts } from '../fx/numberFont.js';
 import { preloadBattleIcons, ensureBattleIcons } from '../fx/icons.js';
 import { queueAssets } from '../util/assetLoader.js';
 import { devParams } from './battle/devAuto.js';
+import { startRun } from './run/flow.js';
+import { getGameData } from '../util/gameData.js';
 
 const BAR = { w: 480, h: 10 };
 
@@ -34,6 +36,8 @@ export class BootScene extends Phaser.Scene {
     const dev = devParams(); // localhost: ?scene=battle → 바로 전투
     if (dev.scene === 'battle') this.scene.start('Battle', { seed: dev.seed, starter: dev.starter, hands: dev.hands, accessories: dev.accessories });
     else if (dev.scene === 'loadout') this.scene.start('Loadout', { starter: dev.starter, accessories: dev.accessories });
+    else if (dev.scene === 'starter') this.scene.start('Starter');
+    else if (dev.scene === 'map') startRun(this, getGameData().starters.has(dev.starter) ? dev.starter : [...getGameData().starters.keys()][0], dev.seed);
     else this.scene.start('Title');
   }
 }

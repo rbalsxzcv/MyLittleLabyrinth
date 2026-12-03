@@ -38,3 +38,38 @@ export function createRng(seed) {
 export function randomSeed() {
   return Math.floor(random() * 4294967296) >>> 0;
 }
+
+/**
+ * 런 시드에서 갈라진 시드 — deriveSeed(seed, 'map'), deriveSeed(seed, '3-2', 'room')
+ * 방마다 시드를 새로 만들어서 난수 진행 상태를 저장하지 않아도 같은 런을 재현 (FNV-1a + 섞기)
+ */
+export function deriveSeed(seed, ...parts) {
+  const s = `${seed >>> 0}|${parts.join('|')}`;
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x85ebca6b);
+  h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35);
+  h ^= h >>> 16;
+  return h >>> 0;
+}
+
+/** min 이상 max 이하 정수 */
+export const randInt = (rng, min, max) => min + Math.floor(rng() * (max - min + 1));
+
+/** 가중치 추첨: entries = [[값, 가중치], …] (가중치 0 이하는 빠짐, 다 0이면 undefined) */
+export function pickWeighted(rng, entries) {
+  const list = entries.filter(([, w]) => w > 0);
+  const total = list.reduce((s, [, w]) => s + w, 0);
+  if (!total) return undefined;
+  let r = rng() * total;
+  for (const [v, w] of list) {
+    r -= w;
+    if (r < 0) return v;
+  }
+  return list[list.length - 1][0];
+}

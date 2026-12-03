@@ -1,0 +1,26 @@
+{
+  "note": "조우 묶음 (적 id 1~3). 1~easyFloors층 전투 = easy, 그 뒤 = normal, 정예 칸 = elite, 보스 칸 = boss",
+  "pools": {
+    "easy": [
+      ["enemy_maze_rat", "enemy_maze_rat"],
+      ["enemy_skeleton_swordsman"],
+      ["enemy_guard_drone"],
+      ["enemy_apprentice_witch"]
+    ],
+    "normal": [
+      ["enemy_psi_rampage"],
+      ["enemy_shadow_thief", "enemy_maze_rat"],
+      ["enemy_skeleton_swordsman", "enemy_apprentice_witch"],
+      ["enemy_guard_drone", "enemy_guard_drone"],
+      ["enemy_maze_rat", "enemy_maze_rat", "enemy_maze_rat"],
+      ["enemy_shadow_thief", "enemy_apprentice_witch"]
+    ],
+    "elite": [
+      ["enemy_steel_knight"],
+      ["enemy_blood_hunter"]
+    ],
+    "boss": [
+      ["enemy_labyrinth_warden"]
+    ]
+  }
+}

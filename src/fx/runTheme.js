@@ -1,0 +1,48 @@
+// 런 화면 연출 수치 (6단계): 시작 장비 · 맵 · 위 막대(HUD) · 결과. 전투 화면 수치는 theme.js
+// 게임 규칙 수치(층 수 · 골드 등)는 data/balance.json
+
+export const RT = Object.freeze({
+  // 런 화면 위 막대: 체력 · 골드 · 층 · 장신구 (+ 덱 · 장비 버튼)
+  hud: { y: 36, h: 72, icon: 30, hpX: 36, goldX: 210, floorX: 340, accX: 470, accSize: 40, accGap: 48, font: 22, btnW: 140, btnH: 52, btnGap: 152, btnRight: 1200 },
+  // 맵: 층은 왼쪽 → 오른쪽 (left ~ right), 행은 위 → 아래 (top ~ bottom). 칸 위치는 시드로 살짝 흔들림 (jitter)
+  map: {
+    left: 80,
+    right: 1196,
+    top: 158,
+    bottom: 590,
+    jitter: 12,
+    r: 24,
+    bossR: 42,
+    icon: 30,
+    bossIcon: 50,
+    ring: 5,
+    pulse: 1.16,
+    line: 4,
+    hintY: 108,
+    legendY: 676,
+    legendGap: 150,
+    legendIcon: 26,
+    lineIdle: 0x4b3a78,
+    linePast: 0xffc23d,
+    lineNext: 0xffffff,
+    futureAlpha: 0.75,
+    pastAlpha: 0.3,
+    visitedAlpha: 0.85,
+  },
+  // 칸 종류별 색 · 아이콘 (icons.js 이름)
+  node: {
+    battle: { color: 0xd9d4e6, icon: 'attack' },
+    elite: { color: 0xff7a4d, icon: 'strength' },
+    event: { color: 0x6fc8ff, icon: 'question' },
+    shop: { color: 0xffc23d, icon: 'bag' },
+    rest: { color: 0x6ff0a0, icon: 'heal' },
+    treasure: { color: 0xffe14d, icon: 'chest' },
+    boss: { color: 0xff4d5e, icon: 'aoe' },
+  },
+  // 시작 장비 고르기: 세트 판 3개
+  starter: { titleY: 62, hintY: 106, y: 390, w: 360, h: 460, gap: 400, nameY: 34, artY: 112, art: 84, artGap: 110, chipsY: 210, deckY: 244, lineY: 272, lineH: 24, btnY: 662 },
+  // 결과 화면
+  result: { titleY: 170, hintY: 240, statY: 320, statGap: 46, btnY: 620 },
+  gold: '#ffd27a',
+  devWalkSpeed: 4, // 개발용 자동 진행(?walk) 때 연출 배속
+});

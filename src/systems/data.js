@@ -4,12 +4,14 @@
 import { validateLoadout } from './loadout.js';
 import { effectHitsTarget } from './battle/cards.js';
 import { ID_RE, isInt, vocabIssues, effectIssues, passiveIssues, spendIssues, validateStatuses } from './dataRules.js';
+import { validateEncounters, runBalanceIssues } from './dataRun.js';
 
 export { ID_RE };
 const CARD_TYPES = ['attack', 'skill', 'power'];
 const CARD_TARGETS = ['enemy', 'none'];
 const RARITIES = ['basic', 'common', 'uncommon', 'rare'];
 const INTENTS = ['attack', 'defend', 'attackDefend', 'buff', 'debuff', 'unknown'];
+const TIERS = ['normal', 'elite', 'boss'];
 
 export function validateTags(json) {
   const issues = [];
@@ -108,6 +110,7 @@ export function validateEnemies(json, refs) {
     const bad = [];
     if (!ID_RE.test(id || '')) bad.push('bad id');
     if (!isInt(e.hp, 1, 9999)) bad.push('hp는 1~9999');
+    if (!TIERS.includes(e.tier)) bad.push(`tier ${e.tier}`);
     const actions = e.actions && typeof e.actions === 'object' ? e.actions : {};
     if (!Object.keys(actions).length) bad.push('actions 없음');
     for (const [aid, a] of Object.entries(actions)) {
@@ -148,11 +151,11 @@ export function validateBalance(json) {
   if (!isInt(json?.battle?.maxTurns, 1, 999)) issues.push('balance.battle.maxTurns: 1~999');
   if (!isInt(json?.status?.vulnerablePct, 0, 500)) issues.push('balance.status.vulnerablePct: 0~500');
   if (!isInt(json?.status?.weakPct, 0, 100)) issues.push('balance.status.weakPct: 0~100');
-  if (!isInt(json?.run?.accessorySlots, 1, 6)) issues.push('balance.run.accessorySlots: 1~6');
+  issues.push(...runBalanceIssues(json));
   return { balance: json, issues };
 }
 
-/** 전부 한 번에: { cards, weapons, accessories, statuses, enemies, tags, starters, testEncounter, balance, vocab, issues } */
+/** 전부 한 번에: { cards, weapons, accessories, statuses, enemies, encounters, tags, starters, testEncounter, balance, vocab, issues } */
 export function buildGameData(raw) {
   const vocab = raw.vocab || {};
   const t = validateTags(raw.tags);
@@ -163,6 +166,7 @@ export function buildGameData(raw) {
   const a = validateAccessories(raw.accessories, refs);
   const e = validateEnemies(raw.enemies, refs);
   const s = validateStarters(raw.starters, c.cards, e.enemies, w.weapons);
+  const en = validateEncounters(raw.encounters, e.enemies);
   const b = validateBalance(raw.balance);
   return {
     tags: t.tags,
@@ -171,10 +175,11 @@ export function buildGameData(raw) {
     accessories: a.accessories,
     statuses: st.statuses,
     enemies: e.enemies,
+    encounters: en.encounters,
     starters: s.starters,
     testEncounter: s.testEncounter,
     balance: b.balance,
     vocab,
-    issues: [...vocabIssues(vocab), ...t.issues, ...st.issues, ...c.issues, ...w.issues, ...a.issues, ...e.issues, ...s.issues, ...b.issues],
+    issues: [...vocabIssues(vocab), ...t.issues, ...st.issues, ...c.issues, ...w.issues, ...a.issues, ...e.issues, ...en.issues, ...s.issues, ...b.issues],
   };
 }

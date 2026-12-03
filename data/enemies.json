@@ -18,6 +18,73 @@
         "chant": { "intent": "buff", "effects": [{ "op": "block", "value": 4 }, { "op": "applyStatus", "status": "strength", "value": 2, "to": "self" }] }
       },
       "pattern": ["hex", "bolt", "chant", "bolt"]
+    },
+    {
+      "id": "enemy_maze_rat", "hp": 13, "tier": "normal",
+      "actions": {
+        "bite": { "intent": "attack", "effects": [{ "op": "damage", "value": 3 }, { "op": "applyStatus", "status": "bleed", "value": 2 }] },
+        "scurry": { "intent": "defend", "effects": [{ "op": "block", "value": 4 }] },
+        "gnaw": { "intent": "attack", "effects": [{ "op": "damage", "value": 5 }] }
+      },
+      "pattern": ["bite", "scurry", "gnaw"]
+    },
+    {
+      "id": "enemy_guard_drone", "hp": 32, "tier": "normal",
+      "actions": {
+        "lock": { "intent": "debuff", "effects": [{ "op": "applyStatus", "status": "vulnerable", "value": 1 }] },
+        "burst": { "intent": "attack", "effects": [{ "op": "damage", "value": 3, "hits": 3 }] },
+        "shield": { "intent": "defend", "effects": [{ "op": "block", "value": 10 }] }
+      },
+      "pattern": ["lock", "burst", "shield", "burst"]
+    },
+    {
+      "id": "enemy_psi_rampage", "hp": 52, "tier": "normal",
+      "actions": {
+        "surge": { "intent": "buff", "effects": [{ "op": "applyStatus", "status": "strength", "value": 2, "to": "self" }] },
+        "lash": { "intent": "attack", "effects": [{ "op": "damage", "value": 9 }] },
+        "overload": { "intent": "attack", "effects": [{ "op": "damage", "value": 4, "hits": 2 }] }
+      },
+      "pattern": ["surge", "lash", "overload", "lash"]
+    },
+    {
+      "id": "enemy_shadow_thief", "hp": 36, "tier": "normal",
+      "actions": {
+        "stab": { "intent": "attack", "effects": [{ "op": "damage", "value": 8 }] },
+        "trip": { "intent": "debuff", "effects": [{ "op": "applyStatus", "status": "weak", "value": 2 }] },
+        "vanish": { "intent": "defend", "effects": [{ "op": "block", "value": 12 }] },
+        "flurry": { "intent": "attack", "effects": [{ "op": "damage", "value": 3, "hits": 3 }] }
+      },
+      "pattern": ["stab", "trip", "vanish", "flurry"]
+    },
+    {
+      "id": "enemy_steel_knight", "hp": 84, "tier": "elite",
+      "actions": {
+        "fortify": { "intent": "defend", "effects": [{ "op": "block", "value": 12 }, { "op": "applyStatus", "status": "plating", "value": 3, "to": "self" }] },
+        "bash": { "intent": "attack", "effects": [{ "op": "damage", "value": 14 }] },
+        "sweep": { "intent": "attack", "effects": [{ "op": "damage", "value": 6, "hits": 2 }, { "op": "applyStatus", "status": "vulnerable", "value": 1 }] }
+      },
+      "pattern": ["fortify", "bash", "sweep", "bash"]
+    },
+    {
+      "id": "enemy_blood_hunter", "hp": 72, "tier": "elite",
+      "actions": {
+        "mark": { "intent": "debuff", "effects": [{ "op": "applyStatus", "status": "vulnerable", "value": 2 }] },
+        "rend": { "intent": "attack", "effects": [{ "op": "damage", "value": 5, "hits": 2 }, { "op": "applyStatus", "status": "bleed", "value": 3 }] },
+        "frenzy": { "intent": "buff", "effects": [{ "op": "applyStatus", "status": "strength", "value": 3, "to": "self" }] },
+        "lunge": { "intent": "attack", "effects": [{ "op": "damage", "value": 16 }] }
+      },
+      "pattern": ["mark", "rend", "frenzy", "lunge", "rend"]
+    },
+    {
+      "id": "enemy_labyrinth_warden", "hp": 190, "tier": "boss",
+      "actions": {
+        "awaken": { "intent": "buff", "effects": [{ "op": "block", "value": 15 }, { "op": "applyStatus", "status": "strength", "value": 2, "to": "self" }] },
+        "crush": { "intent": "attack", "effects": [{ "op": "damage", "value": 22 }] },
+        "chains": { "intent": "debuff", "effects": [{ "op": "applyStatus", "status": "weak", "value": 2 }, { "op": "applyStatus", "status": "vulnerable", "value": 2 }] },
+        "barrage": { "intent": "attack", "effects": [{ "op": "damage", "value": 6, "hits": 4 }] },
+        "bulwark": { "intent": "attackDefend", "effects": [{ "op": "block", "value": 12 }, { "op": "damage", "value": 10 }] }
+      },
+      "pattern": ["awaken", "crush", "chains", "barrage", "bulwark", "crush"]
     }
   ]
 }

@@ -5,6 +5,8 @@
 //   &acc=whetstone,hourglass 가진 장신구 (전투 · 장비 화면), 장비 화면은 &open=picker · &gain=<장신구 id>도
 //   &seed=5                  시드 고정
 //   &auto=8 | &auto=all      카드/턴 종료를 N번 (all = 끝날 때까지) 장면의 입력 경로 그대로 실행
+//   ?scene=starter | map     런 (6단계): 시작 장비 고르기 / 새 런의 맵 (&seed · &starter)
+//   &walk=3 | &walk=all      런을 자동으로 N개 방만큼 진행 (맵 칸 고르기 · 전투 자동 · 계속) — scenes/run/devWalk.js
 // 고르는 규칙은 tests/lib/autoplay.js와 같음 (비용 높은 카드 → 체력 낮은 적, 없으면 턴 종료)
 
 export const isLocalHost = () => ['localhost', '127.0.0.1'].includes(globalThis.location?.hostname);
@@ -23,6 +25,8 @@ export function devParams() {
     accessories: list('acc'),
     open: q.get('open') || undefined,
     gain: q.get('gain') || undefined,
+    walk: q.get('walk') || undefined,
+    event: q.get('event') || undefined,
   };
 }
 

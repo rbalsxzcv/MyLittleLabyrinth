@@ -14,6 +14,31 @@
     "weakPct": 25
   },
   "run": {
-    "accessorySlots": 3
+    "accessorySlots": 3,
+    "startGold": 99,
+    "weaponSlots": 4
+  },
+  "map": {
+    "floors": 12,
+    "rows": 7,
+    "paths": 6,
+    "fixed": {
+      "1": "battle",
+      "6": "treasure",
+      "11": "rest"
+    },
+    "weights": {
+      "battle": 50,
+      "event": 22,
+      "elite": 10,
+      "rest": 10,
+      "shop": 8
+    },
+    "minFloor": {
+      "elite": 5,
+      "rest": 5,
+      "shop": 3
+    },
+    "easyFloors": 3
   }
 }

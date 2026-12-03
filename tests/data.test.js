@@ -4,6 +4,7 @@ import { loadGameData, tinyData } from './lib/gameData.js';
 import { cardParams, resolveCard } from '../src/systems/battle/cards.js';
 import { activeTags } from '../src/systems/loadout.js';
 import { ICON_NAMES } from '../src/fx/icons.js';
+import { validateEncounters, runBalanceIssues } from '../src/systems/dataRun.js';
 
 const data = await loadGameData();
 const ko = await loadJson('i18n/ko.json');
@@ -155,5 +156,17 @@ describe('data — 검사 규칙', () => {
     expect(d.weapons.size).toBe(0);
     expect(d.issues.some((s) => s.includes('status mystery'))).toBeTruthy(); // 동작 없음
     expect(d.issues.some((s) => s.includes('status bleed: statuses.json에 없음'))).toBeTruthy();
+  });
+
+  it('조우: 풀마다 묶음 · 모르는 적 · 풀에 안 맞는 tier · 정예/보스 풀에 정예/보스 없음 · 맵 설정', () => {
+    const enemies = new Map([['n', { tier: 'normal' }], ['e', { tier: 'elite' }], ['b', { tier: 'boss' }]]);
+    const ok = validateEncounters({ pools: { easy: [['n']], normal: [['n', 'n']], elite: [['e', 'n']], boss: [['b']] } }, enemies);
+    expect(ok.issues).toEqual([]);
+    const bad = validateEncounters({ pools: { easy: [['e']], normal: [['x'], ['n', 'n', 'n', 'n']], elite: [['n']] } }, enemies);
+    expect(bad.issues.length).toBe(5);
+    expect(bad.encounters.normal).toEqual([]);
+    const map = { ...data.balance.map, fixed: { 12: 'battle', 3: 'castle' }, weights: { treasure: 5 } };
+    expect(runBalanceIssues({ ...data.balance, map }).length).toBe(3); // 12층(보스 층) 고정 · 모르는 종류 · 보물 가중치
+    expect(runBalanceIssues(data.balance)).toEqual([]);
   });
 });

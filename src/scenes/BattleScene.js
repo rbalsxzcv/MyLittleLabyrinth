@@ -1,7 +1,8 @@
-// 전투 화면 (시험 전투 — 시작 덱 + 장착 무기 vs 시험 조우). 로직은 src/systems/battle/battle.js, 연출은 battle/BattleAnimator.js
+// 전투 화면 — 런 전투(6단계, {run:true}: 런의 덱 · 체력 · 장비 vs 칸의 조우) 또는 시험 전투(시작 덱 + 장착 무기 vs 시험 조우). 로직은 src/systems/battle/battle.js, 연출은 battle/BattleAnimator.js
 // 이 파일은 화면 부품을 만들고 입력(카드 사용 · 턴 종료)을 로직에 넘기는 일만 함
 import { FONT, prefersReducedMotion, fxQuality } from '../fx/phaserHost.js';
 import { BT } from '../fx/theme.js';
+import { RT } from '../fx/runTheme.js';
 import { createMotion } from '../fx/motion.js';
 import { createBattleFx } from '../fx/battleFx.js';
 import { TargetArrow } from '../fx/TargetArrow.js';
@@ -24,6 +25,8 @@ import { Toast } from '../ui/Toast.js';
 import { Button } from '../ui/Button.js';
 import { BattleAnimator } from './battle/BattleAnimator.js';
 import { devParams, isLocalHost, runDevAuto } from './battle/devAuto.js';
+import { runBattleSetup, runEndButtons } from './battle/runLink.js';
+import { isWalking, walkRoom } from './run/devWalk.js';
 
 const REJECT_TEXT = { energy: 'battle.notEnoughEnergy', target: 'battle.needTarget', sealed: 'battle.sealed' };
 
@@ -32,7 +35,7 @@ export class BattleScene extends Phaser.Scene {
     super('Battle');
   }
 
-  /** @param {{seed?:number, starter?:string, loadout?:{left:string|null, right:string|null}, hands?:string[], accessories?:string[], restarted?:boolean}} data */
+  /** @param {{run?:boolean, seed?:number, starter?:string, loadout?:{left:string|null, right:string|null}, hands?:string[], accessories?:string[], restarted?:boolean}} data */
   create(data = {}) {
     document.body.dataset.scene = 'Battle';
     delete document.body.dataset.result;
@@ -45,10 +48,15 @@ export class BattleScene extends Phaser.Scene {
     let accessories = data.accessories || [];
     if (accessoryListIssues(accessories, gd.accessories, gd.balance.run.accessorySlots).length) accessories = [];
     this.starterId = starter.id;
+    // 런 전투: 덱 · 체력 · 장비 · 조우 · 시드 모두 런에서 (scenes/battle/runLink.js)
+    const run = data.run ? runBattleSetup() : null;
+    this.runMode = !!run;
+    if (run) ({ loadout, accessories } = run);
     this.loadout = loadout;
     this.accessories = accessories;
-    this.seed = data.seed ?? randomSeed();
-    this.battle = createBattle({ data: gd, deck: starter.deck, loadout, accessories, enemies: gd.testEncounter, seed: this.seed });
+    this.seed = run?.seed ?? data.seed ?? randomSeed();
+    const setup = run ? { deck: run.deck, enemies: run.enemies, player: run.player } : { deck: starter.deck, enemies: gd.testEncounter };
+    this.battle = createBattle({ data: gd, ...setup, loadout, accessories, seed: this.seed });
     this.busy = true;
 
     const m = createMotion(this, { reduced: prefersReducedMotion() });
@@ -99,12 +107,16 @@ export class BattleScene extends Phaser.Scene {
     });
 
     this.add
-      .text(16, 12, t('battle.testRun', { count: starter.deck.length }), { fontFamily: FONT, fontSize: '18px', fontStyle: BT.font.body, color: BT.color.textDim })
+      .text(16, 12, run ? run.label : t('battle.testRun', { count: starter.deck.length }), { fontFamily: FONT, fontSize: '18px', fontStyle: BT.font.body, color: BT.color.textDim })
       .setDepth(BT.depth.top);
     if (isLocalHost()) globalThis.__lab = { ...globalThis.__lab, battle: this.battle, scene: this };
     this.run(this.battle.start());
     const dev = devParams();
     if (dev.auto && !data.restarted) runDevAuto(this, dev.auto);
+    else if (this.runMode && isWalking()) {
+      this.tweens.timeScale = this.time.timeScale = RT.devWalkSpeed; // 헤드리스 확인을 빨리
+      runDevAuto(this, 'all');
+    }
   }
 
   /** 카드를 못 쓰는 이유 문구 (봉인 = 필요한 태그, 자원 = 필요한 수 · 지금 수) */
@@ -189,12 +201,16 @@ export class BattleScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(d);
     const keep = { starter: this.starterId, loadout: this.loadout, accessories: this.accessories };
-    const buttons = [
-      ['battle.retry', () => this.scene.restart({ ...keep, seed: randomSeed(), restarted: true })],
-      ['battle.changeLoadout', () => this.scene.start('Loadout', keep)],
-      ['battle.toTitle', () => this.scene.start('Title')],
-    ];
-    buttons.forEach(([key, onClick], i) => new Button(this, { x: BT.W / 2 + (i - 1) * 320, y: 450, w: 290, h: 72, text: t(key), onClick }).setDepth(d + 1));
+    const buttons = this.runMode
+      ? runEndButtons(this, this.battle)
+      : [
+          ['battle.retry', () => this.scene.restart({ ...keep, seed: randomSeed(), restarted: true })],
+          ['battle.changeLoadout', () => this.scene.start('Loadout', keep)],
+          ['battle.toTitle', () => this.scene.start('Title')],
+        ];
+    const n = buttons.length;
+    buttons.forEach(([key, onClick], i) => new Button(this, { x: BT.W / 2 + (i - (n - 1) / 2) * 320, y: 450, w: 290, h: 72, text: t(key), onClick }).setDepth(d + 1));
+    if (this.runMode) walkRoom(this, buttons[0][1]);
     if (!this.m.reduced) this.m.tween(title, { scale: { from: 1.4, to: 1 } }, 'slow', 'pop');
     document.body.dataset.result = result;
   }

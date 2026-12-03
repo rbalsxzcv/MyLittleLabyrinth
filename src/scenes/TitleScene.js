@@ -34,8 +34,8 @@ export class TitleScene extends Phaser.Scene {
     const soon = () => this.toast.show(t('title.comingSoon'));
     const items = [
       { key: 'title.continue', disabled: true, onClick: () => this.toast.show(t('title.noSave')) },
-      // 3단계: 새 런 = 시험 장비 화면 → 시험 전투 (런 구조는 6단계)
-      { key: 'title.newRun', onClick: () => this.scene.start('Loadout') },
+      // 6단계: 새 런 = 시작 장비 고르기 → 맵 (시험 장비 화면은 개발 주소 ?scene=loadout)
+      { key: 'title.newRun', onClick: () => this.scene.start('Starter') },
       { key: 'title.unlocks', onClick: soon },
       { key: 'title.settings', onClick: soon },
     ];
