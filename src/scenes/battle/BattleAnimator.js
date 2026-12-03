@@ -1,5 +1,6 @@
 // 전투 이벤트 → 연출 (차례로 await). 전투 로직(src/systems/battle)이 돌려준 이벤트 목록을 받아 화면 부품을 움직임
 // 타격감 (기획서 2장): 피격 번쩍임 → 피해 숫자 → 가벼운 흔들림. 적 공격 때는 화면 가장자리가 붉게 번쩍임
+// 4단계: 상태 아이콘 줄 갱신(status) · 출혈 피해는 보라 숫자(damage.kind) · 파워 카드(power) · 무기 고유 효과 발동(passive)
 import { BT } from '../../fx/theme.js';
 import { t } from '../../util/i18n.js';
 
@@ -58,6 +59,16 @@ export class BattleAnimator {
         return this.discard(ev.uids);
       case 'damage':
         return ev.target === 'player' ? this.hurtPlayer(ev) : this.hurtEnemy(view, ev);
+      case 'status': {
+        const unit = ev.target === 'player' ? hud : view;
+        unit?.setStatus(ev.status, ev.value);
+        return ev.delta > 0 ? m.wait('fast') : undefined;
+      }
+      case 'power':
+        return m.wait('fast');
+      case 'passive':
+        this.c.weapons?.pulse(ev.hand);
+        return m.wait('fast');
       case 'block':
         if (ev.target === 'player') {
           hud.setBlock(ev.total);
@@ -68,11 +79,9 @@ export class BattleAnimator {
         if (ev.target === 'player') hud.setBlock(0);
         else view?.setBlock(0);
         return;
-      case 'enemyAction': {
-        const intent = battle.intentOf(ev.enemy);
-        if (intent?.damage > 0) return view?.lunge();
+      case 'enemyAction':
+        if (ev.intent?.damage > 0) return view?.lunge();
         return m.wait('fast');
-      }
       case 'death':
         if (view) await view.die();
         return;
@@ -115,7 +124,7 @@ export class BattleAnimator {
     if (ev.blocked > 0) fx.number(`${view.id}-block`, at.x - 90, at.y - 60, ev.blocked, 'absorb');
     if (ev.amount > 0) {
       fx.sparks(at.x, at.y);
-      fx.number(view.id, at.x, at.y - 80, ev.amount, 'dmg');
+      fx.number(view.id, at.x, at.y - 80, ev.amount, ev.kind === 'bleed' ? 'dot' : 'dmg');
       if (!m.reduced) m.shake(BT.hit.shake);
     }
     await view.hit();
@@ -130,7 +139,7 @@ export class BattleAnimator {
     const at = hud.hpCenter();
     if (ev.blocked > 0) fx.number('player-block', L.block.x + 40, L.block.y - 30, ev.blocked, 'absorb');
     if (ev.amount <= 0) return m.wait('fast');
-    fx.number('player', at.x, at.y, ev.amount, 'dmg');
+    fx.number('player', at.x, at.y, ev.amount, ev.kind === 'bleed' ? 'dot' : 'dmg');
     this.hurt.setAlpha(L.hurtFlash.alpha);
     m.tween(this.hurt, { alpha: 0 }, L.hurtFlash.dur, 'out');
     if (!m.reduced) m.shake(BT.hit.critShake);

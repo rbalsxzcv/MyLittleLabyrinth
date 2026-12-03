@@ -104,6 +104,63 @@
       "id": "psi_burst", "tag": "psi", "type": "attack", "cost": 2, "target": "enemy", "rarity": "common",
       "effects": [{ "op": "damage", "value": 14 }],
       "upgraded": { "effects": [{ "op": "damage", "value": 18 }] }
+    },
+    {
+      "id": "sword_rend", "tag": "sword", "type": "attack", "cost": 1, "target": "enemy", "rarity": "basic",
+      "effects": [{ "op": "damage", "value": 4 }, { "op": "applyStatus", "status": "bleed", "value": 3 }],
+      "upgraded": { "effects": [{ "op": "damage", "value": 5 }, { "op": "applyStatus", "status": "bleed", "value": 5 }] }
+    },
+    {
+      "id": "sword_way", "tag": "sword", "type": "power", "cost": 1, "target": "none", "rarity": "uncommon",
+      "effects": [{ "op": "applyStatus", "status": "strength", "value": 2, "to": "self" }],
+      "upgraded": { "effects": [{ "op": "applyStatus", "status": "strength", "value": 3, "to": "self" }] }
+    },
+    {
+      "id": "gun_load", "tag": "gun", "type": "skill", "cost": 1, "target": "none", "rarity": "common",
+      "effects": [{ "op": "applyStatus", "status": "bullet", "value": 3, "to": "self" }],
+      "upgraded": { "cost": 0 }
+    },
+    {
+      "id": "gun_armor_piercing", "tag": "gun", "type": "attack", "cost": 1, "target": "enemy", "rarity": "basic",
+      "spend": { "status": "bullet", "value": 1 },
+      "effects": [{ "op": "damage", "value": 12 }],
+      "upgraded": { "effects": [{ "op": "damage", "value": 16 }] }
+    },
+    {
+      "id": "gun_ammo_belt", "tag": "gun", "type": "power", "cost": 1, "target": "none", "rarity": "uncommon",
+      "effects": [{ "op": "applyStatus", "status": "ammo_belt", "value": 1, "to": "self" }],
+      "upgraded": { "cost": 0 }
+    },
+    {
+      "id": "martial_vital", "tag": "martial", "type": "attack", "cost": 1, "target": "enemy", "rarity": "common",
+      "effects": [{ "op": "damage", "value": 5 }, { "op": "applyStatus", "status": "vulnerable", "value": 2 }],
+      "upgraded": { "effects": [{ "op": "damage", "value": 7 }, { "op": "applyStatus", "status": "vulnerable", "value": 3 }] }
+    },
+    {
+      "id": "martial_iron_skin", "tag": "martial", "type": "power", "cost": 1, "target": "none", "rarity": "uncommon",
+      "effects": [{ "op": "applyStatus", "status": "plating", "value": 3, "to": "self" }],
+      "upgraded": { "effects": [{ "op": "applyStatus", "status": "plating", "value": 4, "to": "self" }] }
+    },
+    {
+      "id": "magic_gather", "tag": "magic", "type": "skill", "cost": 1, "target": "none", "rarity": "common",
+      "effects": [{ "op": "block", "value": 3 }, { "op": "applyStatus", "status": "mana", "value": 2, "to": "self" }],
+      "upgraded": { "effects": [{ "op": "block", "value": 4 }, { "op": "applyStatus", "status": "mana", "value": 3, "to": "self" }] }
+    },
+    {
+      "id": "magic_burst", "tag": "magic", "type": "attack", "cost": 1, "target": "enemy", "rarity": "basic",
+      "spend": { "status": "mana", "value": 2 },
+      "effects": [{ "op": "damage", "value": 18 }],
+      "upgraded": { "effects": [{ "op": "damage", "value": 24 }] }
+    },
+    {
+      "id": "magic_well", "tag": "magic", "type": "power", "cost": 1, "target": "none", "rarity": "uncommon",
+      "effects": [{ "op": "applyStatus", "status": "mana_well", "value": 1, "to": "self" }],
+      "upgraded": { "cost": 0 }
+    },
+    {
+      "id": "psi_dread", "tag": "psi", "type": "skill", "cost": 1, "target": "enemy", "rarity": "common",
+      "effects": [{ "op": "applyStatus", "status": "weak", "value": 2 }, { "op": "applyStatus", "status": "vulnerable", "value": 1 }],
+      "upgraded": { "effects": [{ "op": "applyStatus", "status": "weak", "value": 3 }, { "op": "applyStatus", "status": "vulnerable", "value": 2 }] }
     }
   ]
 }

@@ -1,27 +1,15 @@
 // 게임 데이터 검사 · 정리 (순수): data/*.json → Map + 문제 목록
 // 문제 있는 항목은 빼고 계속 (게임은 돌아가게), 문제 목록은 테스트(tests/data.test.js)가 0개인지 확인
-import { EFFECTS } from './effects/index.js';
+// 효과 op · 무기 고유 효과의 칸 규칙은 data/vocab.json (검사 도우미는 dataRules.js)
 import { validateLoadout } from './loadout.js';
+import { effectHitsTarget } from './battle/cards.js';
+import { ID_RE, isInt, vocabIssues, effectIssues, passiveIssues, spendIssues, validateStatuses } from './dataRules.js';
 
-export const ID_RE = /^[a-z0-9_]{1,64}$/;
+export { ID_RE };
 const CARD_TYPES = ['attack', 'skill', 'power'];
 const CARD_TARGETS = ['enemy', 'none'];
 const RARITIES = ['basic', 'common', 'uncommon', 'rare'];
 const INTENTS = ['attack', 'defend', 'attackDefend', 'buff', 'debuff', 'unknown'];
-
-const isInt = (n, min = 0, max = 9999) => Number.isInteger(n) && n >= min && n <= max;
-
-/** effects 배열 검사 → 문제 문구 목록 */
-export function effectIssues(effects, where) {
-  if (!Array.isArray(effects) || !effects.length) return [`${where}: effects 없음`];
-  const out = [];
-  effects.forEach((e, i) => {
-    if (!e || !EFFECTS[e.op]) out.push(`${where}.effects[${i}]: 모르는 op ${e?.op}`);
-    else if (!isInt(e.value, 0, 999)) out.push(`${where}.effects[${i}]: value는 0~999 정수`);
-    else if (e.hits !== undefined && !isInt(e.hits, 1, 20)) out.push(`${where}.effects[${i}]: hits는 1~20`);
-  });
-  return out;
-}
 
 export function validateTags(json) {
   const issues = [];
@@ -34,8 +22,9 @@ export function validateTags(json) {
   return { tags, issues };
 }
 
-/** @param {Map} tags validateTags 결과 */
-export function validateCards(json, tags) {
+/** @param {{vocab:object, tags:Map, statuses:Map}} refs */
+export function validateCards(json, refs) {
+  const { tags, statuses } = refs;
   const issues = [];
   const cards = new Map();
   for (const c of json?.cards || []) {
@@ -48,26 +37,30 @@ export function validateCards(json, tags) {
     if (!CARD_TARGETS.includes(c.target)) bad.push(`target ${c.target}`);
     if (!RARITIES.includes(c.rarity)) bad.push(`rarity ${c.rarity}`);
     if (!isInt(c.cost, 0, 9)) bad.push('cost는 0~9');
-    bad.push(...effectIssues(c.effects, 'effects').map((s) => s.replace(/^effects: /, '')));
+    bad.push(...effectIssues(c.effects, 'effects', refs).map((s) => s.replace(/^effects: /, '')));
+    bad.push(...spendIssues(c.spend, 'spend', statuses));
+    const all = [...(Array.isArray(c.effects) ? c.effects : [])];
     if (c.upgraded !== undefined) {
       const u = c.upgraded;
       if (!u || typeof u !== 'object') bad.push('upgraded는 객체');
       else {
         if (u.cost !== undefined && !isInt(u.cost, 0, 9)) bad.push('upgraded.cost');
-        if (u.effects !== undefined) bad.push(...effectIssues(u.effects, 'upgraded'));
+        if (u.effects !== undefined) bad.push(...effectIssues(u.effects, 'upgraded', refs));
+        bad.push(...spendIssues(u.spend, 'upgraded.spend', statuses));
+        if (Array.isArray(u.effects)) all.push(...u.effects);
       }
     }
-    // 대상 카드인데 피해가 없거나, 대상 없는 카드인데 피해가 있으면 실수일 가능성
-    const hasDamage = c.effects?.some?.((e) => e.op === 'damage');
-    if (hasDamage && c.target !== 'enemy') bad.push('damage가 있으면 target은 enemy');
+    // 적에게 가는 효과(피해 · 대상 상태)가 있으면 대상을 골라야 함
+    if (all.some((e) => e && effectHitsTarget(e)) && c.target !== 'enemy') bad.push('적에게 가는 효과가 있으면 target은 enemy');
     if (bad.length) issues.push(`card ${id}: ${bad.join(', ')}`);
     else cards.set(id, c);
   }
   return { cards, issues };
 }
 
-/** @param {Map} tags validateTags 결과 */
-export function validateWeapons(json, tags) {
+/** @param {{vocab:object, tags:Map, statuses:Map}} refs */
+export function validateWeapons(json, refs) {
+  const { tags } = refs;
   const issues = [];
   const weapons = new Map();
   for (const w of json?.weapons || []) {
@@ -80,13 +73,14 @@ export function validateWeapons(json, tags) {
     if (t.length < 1 || t.length > 2) bad.push('tags는 1~2개');
     for (const tag of t) if (!tags.has(tag)) bad.push(`모르는 tag ${tag}`);
     if (new Set(t).size !== t.length) bad.push('tags 중복');
+    bad.push(...passiveIssues(w?.passives, 'passives', refs).map((s) => s.replace(/^passives: /, '')));
     if (bad.length) issues.push(`weapon ${id}: ${bad.join(', ')}`);
-    else weapons.set(id, { id, hands: w.hands, tags: [...t] });
+    else weapons.set(id, { id, hands: w.hands, tags: [...t], passives: w.passives || [] });
   }
   return { weapons, issues };
 }
 
-export function validateEnemies(json) {
+export function validateEnemies(json, refs) {
   const issues = [];
   const enemies = new Map();
   for (const e of json?.enemies || []) {
@@ -99,7 +93,7 @@ export function validateEnemies(json) {
     for (const [aid, a] of Object.entries(actions)) {
       if (!ID_RE.test(aid)) bad.push(`action ${aid}: bad id`);
       if (!INTENTS.includes(a?.intent)) bad.push(`action ${aid}: intent ${a?.intent}`);
-      bad.push(...effectIssues(a?.effects, `action ${aid}`));
+      bad.push(...effectIssues(a?.effects, `action ${aid}`, refs));
     }
     if (!Array.isArray(e.pattern) || !e.pattern.length) bad.push('pattern 없음');
     else for (const p of e.pattern) if (!actions[p]) bad.push(`pattern: 없는 action ${p}`);
@@ -132,25 +126,32 @@ export function validateBalance(json) {
     if (!isInt(p[k], min, max)) issues.push(`balance.player.${k}: ${min}~${max}`);
   }
   if (!isInt(json?.battle?.maxTurns, 1, 999)) issues.push('balance.battle.maxTurns: 1~999');
+  if (!isInt(json?.status?.vulnerablePct, 0, 500)) issues.push('balance.status.vulnerablePct: 0~500');
+  if (!isInt(json?.status?.weakPct, 0, 100)) issues.push('balance.status.weakPct: 0~100');
   return { balance: json, issues };
 }
 
-/** 전부 한 번에: { cards, weapons, enemies, tags, starters, testEncounter, balance, issues } */
+/** 전부 한 번에: { cards, weapons, statuses, enemies, tags, starters, testEncounter, balance, vocab, issues } */
 export function buildGameData(raw) {
+  const vocab = raw.vocab || {};
   const t = validateTags(raw.tags);
-  const c = validateCards(raw.cards, t.tags);
-  const w = validateWeapons(raw.weapons, t.tags);
-  const e = validateEnemies(raw.enemies);
+  const st = validateStatuses(raw.statuses, vocab);
+  const refs = { vocab, tags: t.tags, statuses: st.statuses };
+  const c = validateCards(raw.cards, refs);
+  const w = validateWeapons(raw.weapons, refs);
+  const e = validateEnemies(raw.enemies, refs);
   const s = validateStarters(raw.starters, c.cards, e.enemies, w.weapons);
   const b = validateBalance(raw.balance);
   return {
     tags: t.tags,
     cards: c.cards,
     weapons: w.weapons,
+    statuses: st.statuses,
     enemies: e.enemies,
     starters: s.starters,
     testEncounter: s.testEncounter,
     balance: b.balance,
-    issues: [...t.issues, ...c.issues, ...w.issues, ...e.issues, ...s.issues, ...b.issues],
+    vocab,
+    issues: [...vocabIssues(vocab), ...t.issues, ...st.issues, ...c.issues, ...w.issues, ...e.issues, ...s.issues, ...b.issues],
   };
 }

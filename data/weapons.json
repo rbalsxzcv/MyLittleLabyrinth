@@ -1,10 +1,10 @@
 {
   "weapons": [
-    { "id": "greatsword", "hands": 2, "tags": ["sword"] },
-    { "id": "dagger", "hands": 1, "tags": ["sword", "martial"] },
-    { "id": "pistol", "hands": 1, "tags": ["gun"] },
-    { "id": "grimoire", "hands": 1, "tags": ["magic"] },
-    { "id": "gauntlet", "hands": 1, "tags": ["martial", "psi"] },
-    { "id": "sniper_rifle", "hands": 2, "tags": ["gun"] }
+    { "id": "greatsword", "hands": 2, "tags": ["sword"], "passives": [{ "kind": "tagDamage", "tag": "sword", "value": 2 }] },
+    { "id": "dagger", "hands": 1, "tags": ["sword", "martial"], "passives": [{ "kind": "zeroCostDraw", "value": 1 }] },
+    { "id": "pistol", "hands": 1, "tags": ["gun"], "passives": [{ "kind": "startStatus", "status": "bullet", "value": 3 }] },
+    { "id": "grimoire", "hands": 1, "tags": ["magic"], "passives": [{ "kind": "turnStatus", "status": "mana", "value": 1 }] },
+    { "id": "gauntlet", "hands": 1, "tags": ["martial", "psi"], "passives": [{ "kind": "blockBonus", "value": 1 }] },
+    { "id": "sniper_rifle", "hands": 2, "tags": ["gun"], "passives": [{ "kind": "pierce", "tag": "gun" }] }
   ]
 }

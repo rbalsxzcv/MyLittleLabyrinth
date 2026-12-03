@@ -1,15 +1,16 @@
-// 플레이어 쪽 화면 부품: 왼쪽 아래 체력 · 방어도 · 뽑을 더미, 오른쪽 아래 에너지 · 버린 더미 · 턴 종료 (기획서 2장)
+// 플레이어 쪽 화면 부품: 왼쪽 아래 체력 · 방어도 · 상태 줄 · 뽑을 더미, 오른쪽 아래 에너지 · 버린 더미 · 턴 종료 (기획서 2장)
 import { FONT } from '../fx/phaserHost.js';
 import { BT } from '../fx/theme.js';
 import { iconKey } from '../fx/icons.js';
 import { t } from '../util/i18n.js';
 import { Button } from './Button.js';
+import { StatusRow } from './StatusRow.js';
 
 const L = BT.battle;
 const textStyle = (size, color = BT.color.text) => ({ fontFamily: FONT, fontSize: `${size}px`, fontStyle: BT.font.bold, color, stroke: BT.color.textStroke, strokeThickness: 5 });
 
 export class PlayerHud {
-  /** @param {{onEndTurn:Function}} o */
+  /** @param {{onEndTurn:Function, statusDefs:Map, onStatusTap:(id:string, value:number)=>void}} o */
   constructor(scene, motion, o) {
     this.scene = scene;
     this.m = motion;
@@ -42,6 +43,13 @@ export class PlayerHud {
     const T = L.endTurn;
     this.endTurn = new Button(s, { x: T.x, y: T.y, w: T.w, h: T.h, size: 24, text: t('battle.endTurn'), onClick: (e) => !e.disabled && o.onEndTurn() });
     this.endTurn.setDepth(d);
+    // 내 상태 (탄환 · 마력 · 힘 · 취약 …)
+    const P = L.playerStatus;
+    this.statusRow = new StatusRow(s, motion, { x: P.x, y: P.y, depth: d, defs: o.statusDefs, onTap: o.onStatusTap });
+  }
+
+  setStatus(id, value) {
+    this.statusRow.set(id, value);
   }
 
   pile(pos, labelKey, depth) {

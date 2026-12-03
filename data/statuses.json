@@ -1,0 +1,13 @@
+{
+  "statuses": [
+    { "id": "strength", "kind": "buff", "decay": "none", "icon": "strength", "color": "#ffb13d" },
+    { "id": "plating", "kind": "buff", "decay": "none", "icon": "shield", "color": "#9fd8ff" },
+    { "id": "ammo_belt", "kind": "buff", "decay": "none", "icon": "bullet", "color": "#ffe9a8" },
+    { "id": "mana_well", "kind": "buff", "decay": "none", "icon": "mana", "color": "#d8c2ff" },
+    { "id": "bullet", "kind": "resource", "decay": "none", "icon": "bullet", "color": "#ffd27a" },
+    { "id": "mana", "kind": "resource", "decay": "none", "icon": "mana", "color": "#b48cff" },
+    { "id": "vulnerable", "kind": "debuff", "decay": "turnEnd", "icon": "vulnerable", "color": "#ff9a5a" },
+    { "id": "weak", "kind": "debuff", "decay": "turnEnd", "icon": "weak", "color": "#c58cff" },
+    { "id": "bleed", "kind": "debuff", "decay": "turnStart", "icon": "bleed", "color": "#ff4d5e" }
+  ]
+}

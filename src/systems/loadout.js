@@ -92,3 +92,15 @@ export function loadoutFromIds(ids, weapons) {
   if (list[1]) l = equip(l, list[1], 'right', weapons);
   return l;
 }
+
+/** 장착 무기 + 든 손 (고유 효과 발동 연출용). 양손 무기 = both, 같은 한손 무기 두 자루는 한 번(오른손) */
+export function equippedWithHands(loadout, weapons) {
+  const two = twoHanded(loadout, weapons);
+  if (two) return [{ weapon: weapons.get(two), hand: 'both' }];
+  const out = [];
+  for (const hand of ['right', 'left']) {
+    const w = weapons.get(loadout?.[hand]);
+    if (w && !out.some((e) => e.weapon.id === w.id)) out.push({ weapon: w, hand });
+  }
+  return out;
+}

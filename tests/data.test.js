@@ -3,6 +3,7 @@ import { loadJson } from './lib/load.js';
 import { loadGameData, tinyData } from './lib/gameData.js';
 import { cardParams, resolveCard } from '../src/systems/battle/cards.js';
 import { activeTags } from '../src/systems/loadout.js';
+import { ICON_NAMES } from '../src/fx/icons.js';
 
 const data = await loadGameData();
 const ko = await loadJson('i18n/ko.json');
@@ -28,6 +29,26 @@ describe('data — 실제 data/*.json', () => {
   it('적 · 태그 이름 문구가 있음', () => {
     const keys = [...[...data.enemies.keys()].map((id) => `enemy.${id}.name`), ...[...data.tags.keys()].map((id) => `tag.${id}`)];
     expect(keys.filter((k) => !(k in ko))).toEqual([]);
+  });
+
+  it('상태마다 이름 · 설명 문구, 아이콘은 icons.js에 있는 것', () => {
+    const bad = [];
+    for (const [id, st] of data.statuses) {
+      for (const k of [`status.${id}.name`, `status.${id}.desc`]) if (!(k in ko)) bad.push(`없는 문구 ${k}`);
+      if (!ICON_NAMES.includes(st.icon)) bad.push(`${id}: 없는 아이콘 ${st.icon}`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('무기 설명 문구가 있고 {자리}는 고유 효과 칸으로 채워짐', () => {
+    const bad = [];
+    for (const [id, w] of data.weapons) {
+      const desc = ko[`weapon.${id}.desc`];
+      if (!desc) bad.push(`없는 문구 weapon.${id}.desc`);
+      const p = Object.assign({}, ...w.passives);
+      for (const [, name] of (desc || '').matchAll(/\{(\w+)\}/g)) if (p[name] === undefined) bad.push(`${id}: {${name}} 값 없음`);
+    }
+    expect(bad).toEqual([]);
   });
 
   it('무기 · 시작 세트 이름 문구가 있음', () => {
@@ -86,5 +107,42 @@ describe('data — 검사 규칙', () => {
     expect([...d.weapons.keys()]).toEqual(['w4']);
     expect(['w1', 'w2', 'w3', 'starter s'].every((k) => d.issues.some((s) => s.includes(k)))).toBeTruthy();
     expect(d.starters.size).toBe(0);
+  });
+
+  it('vocab: 처리기와 vocab 항목이 서로 빠짐없이', () => {
+    const effects = { ...data.vocab.effects };
+    delete effects.applyStatus;
+    const d = tinyData({ vocab: { ...data.vocab, effects: { ...effects, explode: { params: {} } } } });
+    expect(d.issues.some((s) => s.includes('vocab.effects.applyStatus'))).toBeTruthy();
+    expect(d.issues.some((s) => s.includes('vocab.effects.explode'))).toBeTruthy();
+  });
+
+  it('효과 칸: 모르는 칸 · 모르는 상태 · 적에게 거는데 대상 없음 · 자원이 아닌 소모', () => {
+    const card = (id, extra) => ({ id, tag: null, type: 'skill', cost: 1, target: 'none', rarity: 'basic', effects: [{ op: 'block', value: 1 }], ...extra });
+    const d = tinyData({
+      cards: {
+        cards: [
+          card('a', { effects: [{ op: 'block', value: 1, typo: 2 }] }),
+          card('b', { effects: [{ op: 'applyStatus', status: 'nope', value: 1, to: 'self' }] }),
+          card('c', { effects: [{ op: 'applyStatus', status: 'weak', value: 1 }] }),
+          card('d', { spend: { status: 'weak', value: 1 } }),
+          card('ok', { effects: [{ op: 'applyStatus', status: 'weak', value: 1, to: 'self' }], spend: { status: 'mana', value: 2 } }),
+        ],
+      },
+      starters: { starters: [], testEncounter: ['dummy'] },
+    });
+    expect([...d.cards.keys()]).toEqual(['ok']);
+    expect(['card a', 'card b', 'card c', 'card d'].every((k) => d.issues.some((s) => s.startsWith(k)))).toBeTruthy();
+  });
+
+  it('무기 고유 효과 칸 · 상태 정의 검사', () => {
+    const d = tinyData({
+      weapons: { weapons: [{ id: 'w', hands: 1, tags: ['sword'], passives: [{ kind: 'fly', value: 1 }] }, { id: 'v', hands: 1, tags: ['sword'], passives: [{ kind: 'tagDamage', tag: 'psi', value: 1 }] }] },
+      statuses: { statuses: [{ id: 'mystery', kind: 'buff', decay: 'none', icon: 'buff', color: '#ffffff' }] },
+      starters: { starters: [], testEncounter: ['dummy'] },
+    });
+    expect(d.weapons.size).toBe(0);
+    expect(d.issues.some((s) => s.includes('status mystery'))).toBeTruthy(); // 동작 없음
+    expect(d.issues.some((s) => s.includes('status bleed: statuses.json에 없음'))).toBeTruthy();
   });
 });

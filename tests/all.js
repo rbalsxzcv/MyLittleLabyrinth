@@ -11,5 +11,7 @@ import './texts.test.js';
 import './font.test.js';
 import './loadout.test.js';
 import './battle.test.js';
+import './effects.test.js';
+import './passives.test.js';
 import './data.test.js';
 import './battleSnapshot.test.js';

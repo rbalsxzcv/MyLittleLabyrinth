@@ -78,3 +78,10 @@
 
 ## 4. 가져오지 않음
 가챠 · 배너 · 육성 · 돌파 · 추억 · 장비 · 스토리 · 상점 · 우편 · 프로필 관련 전부, `dev/tinydev/` 의 `imaging` · `prompts` · `genai` · `publish` · `validate`(`Report` 클래스 아이디어만) · `review` · `pack` · `profile` 등, 개발 도구 가챠 탭 전부.
+
+### 4단계에서 고친 것 (2026-12-03)
+
+| 파일 | 바꾼 점 |
+|---|---|
+| `src/fx/icons.js` | `chevron`의 위/아래가 반대로 그려지던 것 고침 (원본도 같음 — buff · debuff · weak · strength 화살표가 거꾸로였음). 자원 아이콘 `bullet` · `mana` 추가 |
+| `data/vocab.json` | 원본 `js/battle/vocab.json`의 생각(효과마다 칸 규칙 → 검사 · 개발 도구 폼이 읽음)만 가져와 덱빌더용으로 새로 씀. 파티 전투 항목(stats · targeting · triggers · conditions · modifiers)은 없음 |

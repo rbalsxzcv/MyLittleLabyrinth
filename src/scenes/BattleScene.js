@@ -16,7 +16,7 @@ import { cardTexture } from '../ui/cardFace.js';
 import { Hand } from '../ui/Hand.js';
 import { EnemyView } from '../ui/EnemyView.js';
 import { PlayerHud } from '../ui/PlayerHud.js';
-import { WeaponHands } from '../ui/WeaponHands.js';
+import { WeaponHands, weaponDesc } from '../ui/WeaponHands.js';
 import { Toast } from '../ui/Toast.js';
 import { Button } from '../ui/Button.js';
 import { BattleAnimator } from './battle/BattleAnimator.js';
@@ -51,13 +51,15 @@ export class BattleScene extends Phaser.Scene {
     const fx = createBattleFx(this, m, fxQuality(this.game));
     const arrow = new TargetArrow(this, m);
 
-    // 적 (최대 3마리, 가운데 정렬)
+    // 적 (최대 3마리, 가운데 정렬). 상태 아이콘을 누르면 이름 · 설명 토스트
+    const status = { defs: gd.statuses, onTap: (id, value) => this.toast.show(this.statusTip(id, value)) };
     const list = this.battle.state.enemies;
-    this.enemies = new Map(list.map((e, i) => [e.id, new EnemyView(this, m, e, BT.W / 2 + (i - (list.length - 1) / 2) * BT.battle.enemy.gap)]));
+    this.enemies = new Map(list.map((e, i) => [e.id, new EnemyView(this, m, e, BT.W / 2 + (i - (list.length - 1) / 2) * BT.battle.enemy.gap, status)]));
     for (const v of this.enemies.values()) v.zone.on('pointerdown', () => this.hand.tapTarget(v.id));
 
-    this.weapons = new WeaponHands(this, m, { loadout, weapons: gd.weapons, tags: gd.tags });
-    this.hud = new PlayerHud(this, m, { onEndTurn: () => this.endTurn() });
+    const weaponTip = (id) => this.toast.show(t('weapon.tip', { name: t(`weapon.${id}.name`), desc: weaponDesc(gd.weapons.get(id)) }));
+    this.weapons = new WeaponHands(this, m, { loadout, weapons: gd.weapons, tags: gd.tags, onTap: weaponTip });
+    this.hud = new PlayerHud(this, m, { onEndTurn: () => this.endTurn(), statusDefs: gd.statuses, onStatusTap: status.onTap });
     this.hud.setHp(this.battle.state.player.hp, this.battle.state.player.maxHp);
     this.hand = new Hand(this, m, arrow, {
       canAct: () => !this.busy && this.battle.state.phase === 'player',
@@ -66,7 +68,7 @@ export class BattleScene extends Phaser.Scene {
       aimAt: (x, y) => [...this.enemies.values()].find((v) => v.hp > 0 && v.contains(x, y))?.id ?? null,
       centerOf: (id) => this.enemies.get(id).center(),
       onCommit: (uid, target) => this.playCard(uid, target),
-      onReject: (uid, reason) => this.toast.show(t(REJECT_TEXT[reason] || 'battle.needTarget', { tag: t(`tag.${this.battle.cardOf(uid)?.tag}`) })),
+      onReject: (uid, reason) => this.toast.show(this.rejectText(uid, reason)),
       onArm: (uid, targeted) => this.enemies.forEach((v) => v.setAimed(!!uid && targeted && v.hp > 0)),
       onAim: (id) => this.enemies.forEach((v) => v.setAimed(v.id === id)),
     });
@@ -94,6 +96,23 @@ export class BattleScene extends Phaser.Scene {
     this.run(this.battle.start());
     const dev = devParams();
     if (dev.auto && !data.restarted) runDevAuto(this, dev.auto);
+  }
+
+  /** 카드를 못 쓰는 이유 문구 (봉인 = 필요한 태그, 자원 = 필요한 수 · 지금 수) */
+  rejectText(uid, reason) {
+    if (reason === 'resource') {
+      const r = this.battle.canPlay(uid);
+      const have = this.battle.state.player.statuses[r.status] || 0;
+      return t('battle.notEnoughResource', { name: t(`status.${r.status}.name`), need: r.need, have });
+    }
+    return t(REJECT_TEXT[reason] || 'battle.needTarget', { tag: t(`tag.${this.battle.cardOf(uid)?.tag}`) });
+  }
+
+  /** 상태 이름 · 수치 · 설명 (취약 · 약화는 balance의 %) */
+  statusTip(id, value) {
+    const S = getGameData().balance.status;
+    const pct = { vulnerable: S.vulnerablePct, weak: S.weakPct }[id];
+    return t('status.tip', { name: t(`status.${id}.name`), value, desc: t(`status.${id}.desc`, { value, pct }) });
   }
 
   /** 카드 앞면 텍스처 (이름 · 설명은 ko.json, 숫자는 카드 효과 값) */

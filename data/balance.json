@@ -8,5 +8,9 @@
   },
   "battle": {
     "maxTurns": 99
+  },
+  "status": {
+    "vulnerablePct": 50,
+    "weakPct": 25
   }
 }

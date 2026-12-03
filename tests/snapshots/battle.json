@@ -1,29 +1,29 @@
 {
-  "swordsman:enemy_skeleton_swordsman": {
+  "swordsman:enemy_skeleton_swordsman+enemy_apprentice_witch": {
     "auto": [
-      "win t4 hp51",
-      "win t5 hp60",
-      "win t4 hp70",
-      "win t3 hp66",
-      "win t4 hp56"
+      "win t6 hp44",
+      "win t6 hp55",
+      "win t8 hp44",
+      "win t7 hp58",
+      "win t5 hp49"
     ]
   },
-  "gunslinger:enemy_skeleton_swordsman": {
+  "gunslinger:enemy_skeleton_swordsman+enemy_apprentice_witch": {
     "auto": [
-      "win t5 hp56",
-      "win t5 hp56",
-      "win t4 hp59",
-      "win t5 hp65",
-      "win t5 hp58"
+      "win t8 hp53",
+      "win t8 hp49",
+      "win t7 hp45",
+      "win t8 hp43",
+      "win t8 hp44"
     ]
   },
-  "caster:enemy_skeleton_swordsman": {
+  "caster:enemy_skeleton_swordsman+enemy_apprentice_witch": {
     "auto": [
-      "win t5 hp57",
-      "win t5 hp59",
-      "win t5 hp69",
-      "win t4 hp59",
-      "win t5 hp62"
+      "win t6 hp50",
+      "win t7 hp59",
+      "win t6 hp67",
+      "win t6 hp61",
+      "win t9 hp61"
     ]
   }
 }

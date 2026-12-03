@@ -61,7 +61,7 @@ export const BT = Object.freeze({
   // ── 1인칭 전투 배치 (기획서 2장) ──
   // 위 ~ 가운데: 적(최대 3), 아래 가운데: 손패 부채꼴, 왼쪽 아래: 체력 · 방어도 · 뽑을 더미, 오른쪽 아래: 에너지 · 버린 더미 · 턴 종료
   battle: {
-    enemy: { y: 228, size: 330, gap: 360, nameY: 418, hpY: 448, hpW: 260, hpH: 16, intentY: 42 },
+    enemy: { y: 228, size: 330, gap: 360, nameY: 418, hpY: 448, hpW: 260, hpH: 16, intentY: 42, statusY: 380 }, // statusY = 상태 줄 (이름 위 — 아래는 손패에 가려짐)
     // 카드 가운데 y=606 → 설명 줄까지 화면 안에 보임. maxW = 손패 전체 폭 (왼쪽 체력 · 오른쪽 에너지와 겹치지 않게)
     hand: { cx: 640, y: 606, spread: 128, maxW: 700, fan: 4, arc: 7, hoverY: 500, hoverScale: 1.3, playLine: 430, followScale: 0.85 },
     hp: { x: 30, y: 690, w: 220, h: 22 },
@@ -69,7 +69,8 @@ export const BT = Object.freeze({
     drawPile: { x: 70, y: 556 },
     discardPile: { x: 1214, y: 640 },
     energy: { x: 1200, y: 536, r: 46 },
-    endTurn: { x: 1150, y: 436, w: 200, h: 64 },
+    endTurn: { x: 1150, y: 428, w: 200, h: 64 },
+    playerStatus: { x: 100, y: 646 }, // 내 상태 아이콘 줄 (방어도 오른쪽 · 체력 막대 위)
     banner: { y: 300 },
     // 적 공격 때 화면 가장자리 붉은 번쩍임
     hurtFlash: { color: 0xff2030, alpha: 0.75, dur: 320 },
@@ -82,14 +83,17 @@ export const BT = Object.freeze({
       grip: 0.32, // 주먹 자리 = 그림 가운데에서 아래로 size × grip
       fist: { r: 24, color: 0xd9a47a, line: 0x6a4430, gap: 30 }, // gap = 양손 무기 두 주먹 사이
       arm: { w: 40, len: 220 },
-      chipsY: 652, // 무기 아래 태그 칩 (왼쪽은 체력 막대 바로 위)
+      chipsY: 482, // 무기 위쪽 태그 칩 (아래는 내 상태 줄 자리)
       emptyAlpha: 0.35,
       // 카드를 쓰면 그 손이 화면 가운데 위로 찌르듯 나갔다 돌아옴
       strike: { reach: 0.22, lift: 90, scale: 1.12 },
+      pulse: 1.18, // 고유 효과 발동 때 톡 커짐
     },
   },
   // 봉인 카드: 얼굴을 회색으로 + 가운데 비스듬한 도장
   sealed: { tint: 0x77727f, stamp: '#ff8a8a', stampSize: 40, stampAngle: -14 },
+  // 상태 아이콘 줄 (적 · 나)
+  statusRow: { size: 34, gap: 46, font: 17 },
   // 태그 칩 (무기 · 장비 화면)
   chip: { h: 26, gap: 6, padX: 10, size: 15 },
   // 시험 장비 화면 (3단계, 6단계 맵 무기 교체의 바탕)
@@ -101,7 +105,7 @@ export const BT = Object.freeze({
     starterGap: 220,
     slotY: 316,
     slotW: 320,
-    slotH: 160,
+    slotH: 180,
     slotGap: 480,
     bagY: 506,
     tileW: 176,
@@ -109,6 +113,7 @@ export const BT = Object.freeze({
     tileGap: 192,
     tileArt: 64,
     bottomY: 650,
+    descColor: '#ffd27a', // 무기 고유 효과 설명
   },
   card: { w: 180, h: 252, res: 2, radius: 14, artH: 0.42, nameSize: 22, descSize: 18, costR: 22 },
 

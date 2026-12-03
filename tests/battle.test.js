@@ -41,7 +41,7 @@ describe('battle — 카드 정의', () => {
   });
 
   it('적 의도: 공격 수치 · 타수 · 방어도', () => {
-    expect(intentOf({ intent: 'attackDefend', effects: [{ op: 'block', value: 5 }, { op: 'damage', value: 3, hits: 2 }] })).toEqual({ kind: 'attackDefend', damage: 3, hits: 2, block: 5 });
+    expect(intentOf({ intent: 'attackDefend', effects: [{ op: 'block', value: 5 }, { op: 'damage', value: 3, hits: 2 }] })).toEqual({ kind: 'attackDefend', damage: 3, hits: 2, block: 5, buff: false, debuff: false });
   });
 });
 

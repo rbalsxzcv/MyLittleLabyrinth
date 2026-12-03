@@ -9,6 +9,15 @@
         "rattle": { "intent": "attackDefend", "effects": [{ "op": "block", "value": 5 }, { "op": "damage", "value": 3, "hits": 2 }] }
       },
       "pattern": ["slash", "guard", "heavy", "rattle"]
+    },
+    {
+      "id": "enemy_apprentice_witch", "hp": 30, "tier": "normal",
+      "actions": {
+        "hex": { "intent": "debuff", "effects": [{ "op": "applyStatus", "status": "weak", "value": 2 }] },
+        "bolt": { "intent": "attack", "effects": [{ "op": "damage", "value": 8 }] },
+        "chant": { "intent": "buff", "effects": [{ "op": "block", "value": 4 }, { "op": "applyStatus", "status": "strength", "value": 2, "to": "self" }] }
+      },
+      "pattern": ["hex", "bolt", "chant", "bolt"]
     }
   ]
 }

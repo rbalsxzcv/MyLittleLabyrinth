@@ -16,6 +16,8 @@ export const ICON_NAMES = [
   'attack', 'aoe', 'buff', 'debuff', 'heal', 'shield', 'stun', 'charge',
   // 상태
   'vulnerable', 'weak', 'strength', 'bleed', 'resist', 'taunt', 'mark', 'stack',
+  // 자원 (4단계)
+  'bullet', 'mana',
   // 화면 · 조작
   'hp', 'crystal', 'aim', 'passive', 'cycle', 'pause', 'speed', 'skip',
 ];
@@ -57,7 +59,7 @@ const SHIELD = [
   { x: 10, y: 13 },
 ];
 const chevron = (g, cx, cy, w, h, t, up = true) => {
-  const d = up ? -1 : 1;
+  const d = up ? 1 : -1; // up = 끝이 위 (원본은 반대로 그려졌음 — 4단계에서 고침)
   g.fillPoints(
     [
       { x: cx - w / 2, y: cy - (d * h) / 2 + d * h },
@@ -168,6 +170,15 @@ const DRAW = {
   },
   mark: crosshair,
   stack: (g) => g.fillPoints([{ x: C, y: 4 }, { x: 54, y: C }, { x: C, y: 60 }, { x: 10, y: C }], true),
+  // 탄환: 탄두(둥근 끝) + 탄피
+  bullet: (g) => {
+    g.fillRoundedRect(22, 26, 20, 32, 3);
+    g.fillPoints([{ x: 22, y: 28 }, { x: 24, y: 14 }, { x: C, y: 4 }, { x: 40, y: 14 }, { x: 42, y: 28 }], true);
+    g.fillStyle(0x000000, 0.35).fillRect(22, 26, 20, 4);
+    white(g);
+  },
+  // 마력: 여섯 갈래 별 (출혈 핏방울과 헷갈리지 않게)
+  mana: (g) => g.fillPoints(star(C, C, 29, 13, 6), true),
   hp: (g) => {
     g.fillCircle(21, 24, 14);
     g.fillCircle(43, 24, 14);

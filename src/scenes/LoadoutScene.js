@@ -11,6 +11,7 @@ import { textureFor } from '../util/assetLoader.js';
 import { t } from '../util/i18n.js';
 import { Button } from '../ui/Button.js';
 import { tagChips } from '../ui/tagChips.js';
+import { weaponDesc } from '../ui/WeaponHands.js';
 
 const L = BT.loadout;
 const text = (size, color = BT.color.text, weight = BT.font.bold) => ({ fontFamily: FONT, fontSize: `${size}px`, fontStyle: weight, color, stroke: BT.color.textStroke, strokeThickness: 4 });
@@ -105,7 +106,7 @@ export class LoadoutScene extends Phaser.Scene {
     return { c, bg, content };
   }
 
-  /** 손 칸 안: 왼쪽 무기 그림 · 오른쪽 이름 / 한손·양손 / 태그 */
+  /** 손 칸 안: 왼쪽 무기 그림 · 오른쪽 이름 / 한손·양손 / 태그, 아래 고유 효과 */
   fillSlot(view, hand) {
     view.content.removeAll(true);
     const w = this.gd.weapons.get(this.loadout[hand]);
@@ -117,11 +118,13 @@ export class LoadoutScene extends Phaser.Scene {
       return;
     }
     const name = t(`weapon.${w.id}.name`);
+    const top = -14; // 그림 · 이름 묶음 가운데 (아래 줄은 고유 효과 설명)
     view.content.add([
-      this.add.image(artX, 0, textureFor(this, `weapon_${w.id}`, { category: 'weapon', label: name, w: art, h: art })).setDisplaySize(art, art),
-      this.add.text(colX, -36, name, text(26)).setOrigin(0.5),
-      this.add.text(colX, -4, t(w.hands === 2 ? 'weapon.hands.two' : 'weapon.hands.one'), text(16, BT.color.textMid, BT.font.body)).setOrigin(0.5),
-      tagChips(this, colX, 32, w.tags, this.gd.tags),
+      this.add.image(artX, top, textureFor(this, `weapon_${w.id}`, { category: 'weapon', label: name, w: art, h: art })).setDisplaySize(art, art),
+      this.add.text(colX, top - 34, name, text(26)).setOrigin(0.5),
+      this.add.text(colX, top - 4, t(w.hands === 2 ? 'weapon.hands.two' : 'weapon.hands.one'), text(16, BT.color.textMid, BT.font.body)).setOrigin(0.5),
+      tagChips(this, colX, top + 30, w.tags, this.gd.tags),
+      this.add.text(0, L.slotH / 2 - 18, weaponDesc(w), text(15, BT.loadout.descColor, BT.font.body)).setOrigin(0.5),
     ]);
   }
 

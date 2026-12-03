@@ -1,16 +1,20 @@
-// 적 한 마리: 정면 일러스트(에셋 id = 적 정의 id, 없으면 대체 도형) + 머리 위 의도 + 이름 · 체력 막대 · 방어도
+// 적 한 마리: 정면 일러스트(에셋 id = 적 정의 id, 없으면 대체 도형) + 머리 위 의도 + 이름 · 체력 막대 · 방어도 · 상태 줄
 import { FONT } from '../fx/phaserHost.js';
 import { BT } from '../fx/theme.js';
 import { iconKey } from '../fx/icons.js';
 import { textureFor } from '../util/assetLoader.js';
 import { t } from '../util/i18n.js';
+import { StatusRow } from './StatusRow.js';
 
 const E = BT.battle.enemy;
 const textStyle = (size, color = BT.color.text) => ({ fontFamily: FONT, fontSize: `${size}px`, fontStyle: BT.font.bold, color, stroke: BT.color.textStroke, strokeThickness: 5 });
 
 export class EnemyView {
-  /** @param {{id:string, defId:string, hp:number, maxHp:number, block:number}} unit 전투 상태의 적 */
-  constructor(scene, motion, unit, x) {
+  /**
+   * @param {{id:string, defId:string, hp:number, maxHp:number, block:number}} unit 전투 상태의 적
+   * @param {{defs:Map, onTap:(id:string, value:number)=>void}} status 상태 정의 · 상태 아이콘을 눌렀을 때
+   */
+  constructor(scene, motion, unit, x, status) {
     this.scene = scene;
     this.m = motion;
     this.id = unit.id;
@@ -29,13 +33,19 @@ export class EnemyView {
     this.intent = scene.add.container(0, E.intentY);
     this.intentIcon = scene.add.image(-22, 0, iconKey(scene, 'attack')).setDisplaySize(48, 48);
     this.intentText = scene.add.text(10, 0, '', textStyle(32)).setOrigin(0, 0.5);
-    this.intentShield = scene.add.image(0, 0, iconKey(scene, 'shield')).setDisplaySize(32, 32).setTint(BT.color.shield).setVisible(false);
-    this.intent.add([this.intentIcon, this.intentText, this.intentShield]);
+    // 곁들임 아이콘 (공격 + 방어 · 강화 · 약화) 최대 2개
+    this.intentExtras = [0, 1].map(() => scene.add.image(0, 0, iconKey(scene, 'shield')).setDisplaySize(32, 32).setVisible(false));
+    this.intent.add([this.intentIcon, this.intentText, ...this.intentExtras]);
     this.root.add([this.ring, this.art, this.nameText, this.hpBg, this.hpFill, this.hpText, this.blockBadge.c, this.intent]);
     // 탭 대상 (대상 카드를 고른 뒤 적을 탭)
     this.zone = scene.add.zone(x, E.y, E.size, E.size + 120).setInteractive().setDepth(BT.depth.enemy);
+    this.statusRow = new StatusRow(scene, motion, { x, y: E.statusY, align: 'center', depth: BT.depth.enemy + 1, defs: status.defs, onTap: status.onTap });
     this.setHp(unit.hp, unit.maxHp);
     this.setBlock(unit.block);
+  }
+
+  setStatus(id, value) {
+    this.statusRow.set(id, value);
   }
 
   badge(x, y, icon, tint) {
@@ -66,18 +76,32 @@ export class EnemyView {
     if (block > 0 && !this.m.reduced) this.m.tween(this.blockBadge.c, { scale: { from: 1.4, to: 1 } }, 'fast', 'pop');
   }
 
-  /** 의도 표시: 공격 = 칼 + 수치(×타수), 방어 = 방패 + 수치, 공격+방어 = 칼 수치 + 작은 방패 */
+  /**
+   * 의도 표시: 공격 = 칼 + 수치(×타수), 방어 = 방패 + 수치, 강화 = 위 화살표(금색), 약화 = 아래 화살표(보라)
+   * 여러 가지면 주 아이콘 하나 + 곁들임 작은 아이콘 (예: 공격 + 방패, 방어 + 강화)
+   */
   setIntent(intent) {
     if (!intent) {
       this.intent.setVisible(false);
       return;
     }
     this.intent.setVisible(true);
-    const attack = intent.damage > 0;
-    const text = attack ? (intent.hits > 1 ? `${intent.damage}x${intent.hits}` : String(intent.damage)) : intent.block > 0 ? String(intent.block) : '?';
-    this.intentIcon.setTexture(iconKey(this.scene, attack ? 'attack' : intent.block > 0 ? 'shield' : 'buff')).setTint(attack ? 0xff8a6a : BT.color.shield);
-    this.intentText.setText(text);
-    this.intentShield.setVisible(attack && intent.block > 0).setX(this.intentText.x + this.intentText.width + 22);
+    const parts = [];
+    if (intent.damage > 0) parts.push({ icon: 'attack', tint: 0xff8a6a, text: intent.hits > 1 ? `${intent.damage}x${intent.hits}` : String(intent.damage) });
+    if (intent.block > 0) parts.push({ icon: 'shield', tint: BT.color.shield, text: String(intent.block) });
+    if (intent.buff) parts.push({ icon: 'buff', tint: BT.color.gold, text: '' });
+    if (intent.debuff) parts.push({ icon: 'debuff', tint: BT.color.debuff, text: '' });
+    const [main = { icon: 'buff', tint: BT.color.textDim, text: '?' }, ...extra] = parts;
+    this.intentIcon.setTexture(iconKey(this.scene, main.icon)).setTint(main.tint);
+    this.intentText.setText(main.text);
+    let x = this.intentText.x + this.intentText.width + 22;
+    this.intentExtras.forEach((img, i) => {
+      const p = extra[i];
+      img.setVisible(!!p);
+      if (!p) return;
+      img.setTexture(iconKey(this.scene, p.icon)).setTint(p.tint).setX(x);
+      x += 36;
+    });
     if (!this.m.reduced) this.m.tween(this.intent, { scale: { from: 1.3, to: 1 } }, 'base', 'pop');
   }
 
@@ -105,6 +129,7 @@ export class EnemyView {
   async die() {
     this.zone.disableInteractive();
     this.intent.setVisible(false);
+    for (const id of Object.keys(this.statusRow.values)) this.statusRow.set(id, 0);
     await this.m.tween(this.root, { alpha: 0, y: 30 }, 'slow', 'in');
   }
 }
