@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "효과 op · 고유 효과 kind(무기 · 장신구 공용)의 칸 규칙. 게임 데이터 검사(src/systems/data.js)와 8단계 개발 도구 폼이 읽음. 새 op = effects/<op>.js + effects/index.js 한 줄 + 여기 한 항목 + 테스트",
+  "note": "효과 op · 고유 효과 kind(무기 · 장신구 공용)의 칸 규칙. 게임 데이터 검사(src/systems/data.js)와 8단계 개발 도구 폼이 읽음. 새 op = effects/<op>.js + effects/index.js 한 줄 + 여기 한 항목 + 테스트. outcomes = 이벤트 선택지 결과 op (src/systems/run/outcomes.js OUTCOMES)",
   "effects": {
     "damage": {
       "label": "피해 (대상, 방어도가 먼저 막음)",
@@ -248,6 +248,72 @@
           "label": "에너지"
         }
       }
+    }
+  },
+  "outcomes": {
+    "gold": {
+      "label": "골드 (+ 얻기 / − 잃기)",
+      "params": {
+        "value": {
+          "kind": "int",
+          "min": -999,
+          "max": 999,
+          "label": "골드"
+        }
+      }
+    },
+    "heal": {
+      "label": "체력 회복 (최대 체력의 %)",
+      "params": {
+        "pct": {
+          "kind": "int",
+          "min": 1,
+          "max": 100,
+          "label": "%"
+        }
+      }
+    },
+    "loseHp": {
+      "label": "체력 잃기 (1 아래로는 안 내려감)",
+      "params": {
+        "value": {
+          "kind": "int",
+          "min": 1,
+          "max": 99,
+          "label": "체력"
+        }
+      }
+    },
+    "maxHp": {
+      "label": "최대 체력 (+ / −)",
+      "params": {
+        "value": {
+          "kind": "int",
+          "min": -50,
+          "max": 50,
+          "label": "최대 체력"
+        }
+      }
+    },
+    "upgradeCard": {
+      "label": "덱에서 카드 1장 골라 강화",
+      "params": {}
+    },
+    "removeCard": {
+      "label": "덱에서 카드 1장 골라 제거",
+      "params": {}
+    },
+    "cardReward": {
+      "label": "카드 보상 (후보 중 1장)",
+      "params": {}
+    },
+    "accessory": {
+      "label": "장신구 하나 (안 가진 것)",
+      "params": {}
+    },
+    "weapon": {
+      "label": "무기 하나 (안 가진 것)",
+      "params": {}
     }
   },
   "statusKinds": [

@@ -7,7 +7,7 @@
 //   &auto=8 | &auto=all      카드/턴 종료를 N번 (all = 끝날 때까지) 장면의 입력 경로 그대로 실행
 //   ?scene=starter | map     런 (6단계): 시작 장비 고르기 / 새 런의 맵 (&seed · &starter)
 //   &walk=3 | &walk=all      런을 자동으로 N개 방만큼 진행 (맵 칸 고르기 · 전투 자동 · 계속) — scenes/run/devWalk.js
-//   ?scene=room&room=<종류>   새 런의 첫 칸을 그 종류로 바꿔 바로 들어감 (&win=1 = 전투 이긴 뒤 보상) — scenes/run/devRun.js
+//   ?scene=room&room=<종류>   새 런의 첫 칸을 그 종류로 바꿔 바로 들어감 (&win=1 = 전투 이긴 뒤 보상, &event=<id> &choose=<선택지 id>) — scenes/run/devRun.js
 // 고르는 규칙은 tests/lib/autoplay.js와 같음 (비용 높은 카드 → 체력 낮은 적, 없으면 턴 종료)
 
 export const isLocalHost = () => ['localhost', '127.0.0.1'].includes(globalThis.location?.hostname);

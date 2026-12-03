@@ -60,18 +60,19 @@
     document.body.dataset.done = '1'; // 헤드리스 실행(브라우저 --dump-dom)에서 끝났는지 확인용
 
     // 회귀 스냅샷 갱신: JSON 내려받기 (Node에서는 node tests/run.js --update가 바로 파일에 씀)
-    // 스냅샷 테스트가 globalThis.__labSnapshot = { current, path }를 남기면 버튼이 보임 (전투가 생기는 2단계 이후)
+    // 스냅샷 테스트가 globalThis.__labSnapshots에 { current, path }를 넣으면 버튼이 보임 (전투 · 런 — 파일마다 하나씩 내려받음)
     const snapBtn = document.getElementById('snap');
     const snapNote = document.getElementById('snap-note');
-    if (globalThis.__labSnapshot) {
+    const snaps = globalThis.__labSnapshots || [];
+    if (snaps.length) {
       snapBtn.hidden = false;
       snapBtn.onclick = () => {
-        const { current, path } = globalThis.__labSnapshot;
-        const text = JSON.stringify(current, null, 2) + '\n';
-        const name = path.split('/').pop();
-        const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([text], { type: 'application/json' })), download: name });
-        a.click();
-        snapNote.textContent = `내려받은 파일을 ${path}에 넣어 주세요 (또는 node tests/run.js --update).`;
+        for (const { current, path } of snaps) {
+          const text = JSON.stringify(current, null, 2) + '\n';
+          const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([text], { type: 'application/json' })), download: path.split('/').pop() });
+          a.click();
+        }
+        snapNote.textContent = `내려받은 파일을 ${snaps.map((s) => s.path).join(', ')}에 넣어 주세요 (또는 node tests/run.js --update).`;
       };
     }
   </script>

@@ -19,5 +19,7 @@ import './run.test.js';
 import './rewards.test.js';
 import './arsenal.test.js';
 import './shop.test.js';
+import './events.run.test.js';
 import './data.test.js';
 import './battleSnapshot.test.js';
+import './runSim.test.js';

@@ -3,14 +3,15 @@
 import { EFFECTS } from './effects/index.js';
 import { PASSIVES } from './passives.js';
 import { STATUS_RULES } from './statuses.js';
+import { OUTCOMES } from './run/outcomes.js';
 
 export const ID_RE = /^[a-z0-9_]{1,64}$/;
 export const isInt = (n, min = 0, max = 9999) => Number.isInteger(n) && n >= min && n <= max;
 
-/** vocab 자체: 처리기(EFFECTS · PASSIVES)마다 vocab 항목이 있고, vocab 항목마다 처리기가 있음 */
+/** vocab 자체: 처리기(EFFECTS · PASSIVES · OUTCOMES)마다 vocab 항목이 있고, vocab 항목마다 처리기가 있음 */
 export function vocabIssues(vocab) {
   const out = [];
-  for (const [part, impl] of [['effects', EFFECTS], ['passives', PASSIVES]]) {
+  for (const [part, impl] of [['effects', EFFECTS], ['passives', PASSIVES], ['outcomes', OUTCOMES]]) {
     const spec = vocab?.[part] || {};
     for (const k of Object.keys(impl)) if (!spec[k]) out.push(`vocab.${part}.${k} 없음`);
     for (const k of Object.keys(spec)) if (!impl[k]) out.push(`vocab.${part}.${k}: 처리기 없음`);
@@ -66,6 +67,19 @@ export function passiveIssues(list, where, refs) {
     const spec = refs.vocab?.passives?.[p?.kind];
     if (!p || !spec || !PASSIVES[p.kind]) out.push(`${w}: 모르는 kind ${p?.kind}`);
     else out.push(...paramsIssues(p, spec, refs, w, 'kind'));
+  });
+  return out;
+}
+
+/** 이벤트 결과 outcomes 배열 → 문제 목록 (빈 배열 = 아무 일 없음, 괜찮음) */
+export function outcomeIssues(list, where, refs) {
+  if (!Array.isArray(list)) return [`${where}: outcomes는 배열`];
+  const out = [];
+  list.forEach((o, i) => {
+    const w = `${where}.outcomes[${i}]`;
+    const spec = refs.vocab?.outcomes?.[o?.op];
+    if (!o || !spec || !OUTCOMES[o.op]) out.push(`${w}: 모르는 op ${o?.op}`);
+    else out.push(...paramsIssues(o, spec, refs, w, 'op'));
   });
   return out;
 }

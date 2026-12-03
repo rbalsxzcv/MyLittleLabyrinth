@@ -1,16 +1,18 @@
 // Node로 테스트 실행: node tests/run.js [이름 일부] [--update]
-//   --update: 회귀 스냅샷(globalThis.__labSnapshot이 가리키는 파일)을 지금 결과로 갱신
+//   --update: 회귀 스냅샷(globalThis.__labSnapshots 목록 — 전투 · 런)을 지금 결과로 갱신
 // (Node 18 이상. 브라우저에서는 tests/index.html)
 import { run } from './lib/runner.js';
 import './all.js';
 
 const args = process.argv.slice(2);
-if (args.includes('--update') && globalThis.__labSnapshot) {
+if (args.includes('--update')) {
   const { writeFile, mkdir } = await import('node:fs/promises');
-  const url = new URL(`../${globalThis.__labSnapshot.path}`, import.meta.url);
-  await mkdir(new URL('.', url), { recursive: true });
-  await writeFile(url, JSON.stringify(globalThis.__labSnapshot.current, null, 2) + '\n');
-  console.log(`스냅샷을 갱신했어요: ${globalThis.__labSnapshot.path}`);
+  for (const { path, current } of globalThis.__labSnapshots || []) {
+    const url = new URL(`../${path}`, import.meta.url);
+    await mkdir(new URL('.', url), { recursive: true });
+    await writeFile(url, JSON.stringify(current, null, 2) + '\n');
+    console.log(`스냅샷을 갱신했어요: ${path}`);
+  }
 }
 const filter = args.find((a) => !a.startsWith('--')) || '';
 let lastSuite = '';

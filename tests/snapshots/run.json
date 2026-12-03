@@ -1,0 +1,23 @@
+{
+  "swordsman": {
+    "run": [
+      "lose f8 hp0 g200 deck16 acc1 w1",
+      "lose f12 hp0 g30 deck13 acc2 w2",
+      "lose f12 hp0 g156 deck19 acc1 w1"
+    ]
+  },
+  "gunslinger": {
+    "run": [
+      "lose f8 hp0 g200 deck16 acc1 w2",
+      "lose f12 hp0 g98 deck17 acc3 w3",
+      "lose f10 hp0 g142 deck18 acc1 w2"
+    ]
+  },
+  "caster": {
+    "run": [
+      "lose f7 hp0 g182 deck15 acc1 w2",
+      "lose f12 hp0 g98 deck17 acc3 w3",
+      "lose f12 hp0 g156 deck19 acc1 w2"
+    ]
+  }
+}

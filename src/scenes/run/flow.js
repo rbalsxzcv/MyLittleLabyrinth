@@ -5,10 +5,8 @@ import { createRun, enterNode, leaveRoom } from '../../systems/run/run.js';
 import { getGameData } from '../../util/gameData.js';
 import { getRun, setRun } from './session.js';
 
-// 방 종류 → 씬 (없는 종류는 아직 안 만든 방 — 맵이 안내하고 지나감). 보상이 놓인 방(room.rewards — 전투 뒤 · 보물)은 Reward
-const SCENE_OF = { battle: 'Battle', elite: 'Battle', boss: 'Battle', shop: 'Shop', rest: 'Rest' };
-
-export const hasRoomScene = (type) => !!SCENE_OF[type] || type === 'treasure';
+// 방 종류 → 씬. 보상이 놓인 방(room.rewards — 전투 뒤 · 보물 · 이벤트 보상)은 Reward
+const SCENE_OF = { battle: 'Battle', elite: 'Battle', boss: 'Battle', shop: 'Shop', rest: 'Rest', event: 'Event' };
 
 /** 새 런을 만들고 맵으로 */
 export function startRun(scene, starterId, seed = randomSeed()) {

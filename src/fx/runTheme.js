@@ -55,6 +55,8 @@ export const RT = Object.freeze({
     accX0: 250, accGap: 248, accY: 500, accPriceY: 594,
     removeX: 800, leaveY: 650, soldAlpha: 0.3,
   },
+  // 이벤트: 왼쪽 그림 · 오른쪽 제목 · 본문 · 선택지
+  event: { artX: 330, artY: 390, artW: 500, artH: 420, textX: 640, textW: 580, titleY: 130, bodyY: 168, choiceY0: 400, choiceGap: 94, choiceH: 80, continueY: 640 },
   // 결과 화면
   result: { titleY: 170, hintY: 240, statY: 320, statGap: 46, btnY: 620 },
   gold: '#ffd27a',

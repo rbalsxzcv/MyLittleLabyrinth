@@ -4,7 +4,7 @@
 import { validateLoadout } from './loadout.js';
 import { effectHitsTarget } from './battle/cards.js';
 import { ID_RE, isInt, vocabIssues, effectIssues, passiveIssues, spendIssues, validateStatuses } from './dataRules.js';
-import { validateEncounters, runBalanceIssues } from './dataRun.js';
+import { validateEncounters, validateEvents, runBalanceIssues } from './dataRun.js';
 
 export { ID_RE };
 const CARD_TYPES = ['attack', 'skill', 'power'];
@@ -155,7 +155,7 @@ export function validateBalance(json) {
   return { balance: json, issues };
 }
 
-/** 전부 한 번에: { cards, weapons, accessories, statuses, enemies, encounters, tags, starters, testEncounter, balance, vocab, issues } */
+/** 전부 한 번에: { cards, weapons, accessories, statuses, enemies, encounters, events, tags, starters, testEncounter, balance, vocab, issues } */
 export function buildGameData(raw) {
   const vocab = raw.vocab || {};
   const t = validateTags(raw.tags);
@@ -167,6 +167,7 @@ export function buildGameData(raw) {
   const e = validateEnemies(raw.enemies, refs);
   const s = validateStarters(raw.starters, c.cards, e.enemies, w.weapons);
   const en = validateEncounters(raw.encounters, e.enemies);
+  const ev = validateEvents(raw.events, refs);
   const b = validateBalance(raw.balance);
   return {
     tags: t.tags,
@@ -176,10 +177,11 @@ export function buildGameData(raw) {
     statuses: st.statuses,
     enemies: e.enemies,
     encounters: en.encounters,
+    events: ev.events,
     starters: s.starters,
     testEncounter: s.testEncounter,
     balance: b.balance,
     vocab,
-    issues: [...vocabIssues(vocab), ...t.issues, ...st.issues, ...c.issues, ...w.issues, ...a.issues, ...e.issues, ...en.issues, ...s.issues, ...b.issues],
+    issues: [...vocabIssues(vocab), ...t.issues, ...st.issues, ...c.issues, ...w.issues, ...a.issues, ...e.issues, ...en.issues, ...ev.issues, ...s.issues, ...b.issues],
   };
 }

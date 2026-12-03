@@ -1,0 +1,45 @@
+{
+  "note": "이벤트 (6단계). choices[].outcomes[].op = src/systems/run/outcomes.js 처리기 (칸 규칙은 vocab.json outcomes). require.gold = 그만큼 있어야 고를 수 있음. 문구 = ko.json event.<id>.title / body / choice.<choice id>",
+  "events": [
+    {
+      "id": "wandering_smith",
+      "choices": [
+        { "id": "pay", "require": { "gold": 35 }, "outcomes": [{ "op": "gold", "value": -35 }, { "op": "upgradeCard" }] },
+        { "id": "borrow", "outcomes": [{ "op": "loseHp", "value": 7 }, { "op": "upgradeCard" }] },
+        { "id": "leave", "outcomes": [] }
+      ]
+    },
+    {
+      "id": "rusted_armory",
+      "choices": [
+        { "id": "dig", "outcomes": [{ "op": "loseHp", "value": 10 }, { "op": "weapon" }] },
+        { "id": "scavenge", "outcomes": [{ "op": "gold", "value": 25 }] },
+        { "id": "leave", "outcomes": [] }
+      ]
+    },
+    {
+      "id": "whispering_mirror",
+      "choices": [
+        { "id": "shatter", "outcomes": [{ "op": "loseHp", "value": 4 }, { "op": "removeCard" }] },
+        { "id": "gaze", "outcomes": [{ "op": "maxHp", "value": 5 }] },
+        { "id": "leave", "outcomes": [] }
+      ]
+    },
+    {
+      "id": "clear_spring",
+      "choices": [
+        { "id": "drink", "outcomes": [{ "op": "heal", "pct": 25 }] },
+        { "id": "bottle", "outcomes": [{ "op": "gold", "value": 40 }] },
+        { "id": "leave", "outcomes": [] }
+      ]
+    },
+    {
+      "id": "gambling_skeleton",
+      "choices": [
+        { "id": "bet", "require": { "gold": 45 }, "outcomes": [{ "op": "gold", "value": -45 }, { "op": "accessory" }] },
+        { "id": "dice", "outcomes": [{ "op": "loseHp", "value": 6 }, { "op": "cardReward" }] },
+        { "id": "leave", "outcomes": [] }
+      ]
+    }
+  ]
+}

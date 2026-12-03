@@ -1,6 +1,6 @@
-// 런 데이터 검사 (순수, 6단계): 조우 묶음(encounters.json) · balance의 run · map · reward · rest · shop 칸
+// 런 데이터 검사 (순수, 6단계): 조우 묶음(encounters.json) · 이벤트(events.json) · balance의 run · map · reward · rest · shop 칸
 // data.js buildGameData가 씀. 문제는 문구 목록으로 (개발자용 — 화면 문구 아님)
-import { isInt } from './dataRules.js';
+import { ID_RE, isInt, outcomeIssues } from './dataRules.js';
 import { NODE_TYPES } from './run/map.js';
 
 export const POOLS = ['easy', 'normal', 'elite', 'boss'];
@@ -33,6 +33,34 @@ export function validateEncounters(json, enemies) {
     });
   }
   return { encounters, issues };
+}
+
+const MAX_CHOICES = 4;
+
+/** data/events.json → { events: Map, issues } (선택지 1~4개, require.gold, outcomes는 vocab outcomes 규칙) */
+export function validateEvents(json, refs) {
+  const issues = [];
+  const events = new Map();
+  for (const e of json?.events || []) {
+    const id = e?.id;
+    const bad = [];
+    if (!ID_RE.test(id || '')) bad.push('bad id');
+    if (events.has(id)) bad.push('중복 id');
+    const choices = Array.isArray(e?.choices) ? e.choices : [];
+    if (choices.length < 1 || choices.length > MAX_CHOICES) bad.push(`선택지 1~${MAX_CHOICES}개`);
+    const seen = new Set();
+    choices.forEach((c, i) => {
+      const w = `choices[${i}]`;
+      if (!ID_RE.test(c?.id || '') || seen.has(c.id)) bad.push(`${w}: id`);
+      seen.add(c?.id);
+      if (c?.require !== undefined && !isInt(c.require?.gold, 1, 9999)) bad.push(`${w}: require.gold는 1~9999`);
+      bad.push(...outcomeIssues(c?.outcomes, w, refs));
+    });
+    if (bad.length) issues.push(`event ${id}: ${bad.join(', ')}`);
+    else events.set(id, e);
+  }
+  if (!events.size) issues.push('events: 이벤트 없음');
+  return { events, issues };
 }
 
 /** balance.run · balance.map 칸 검사 → 문제 목록 */

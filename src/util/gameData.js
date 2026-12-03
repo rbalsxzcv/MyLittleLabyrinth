@@ -2,7 +2,7 @@
 import { assetUrl } from '../fx/phaserHost.js';
 import { buildGameData } from '../systems/data.js';
 
-export const DATA_FILES = ['vocab', 'balance', 'tags', 'statuses', 'cards', 'weapons', 'accessories', 'enemies', 'encounters', 'starters'];
+export const DATA_FILES = ['vocab', 'balance', 'tags', 'statuses', 'cards', 'weapons', 'accessories', 'enemies', 'encounters', 'events', 'starters'];
 
 let gameData = null;
 

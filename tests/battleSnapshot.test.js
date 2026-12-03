@@ -11,7 +11,7 @@ const PATH = 'tests/snapshots/battle.json';
 
 const data = await loadGameData();
 const current = computeBattleSnapshot(data, SEEDS);
-globalThis.__labSnapshot = { current, path: PATH };
+(globalThis.__labSnapshots ||= []).push({ current, path: PATH });
 let saved = null;
 try {
   saved = await loadJson(PATH);

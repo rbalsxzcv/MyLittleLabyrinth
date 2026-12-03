@@ -3,7 +3,7 @@
 //
 //   run = { seed, starter, hp, maxHp, gold, deck:[{id, upgraded}], weapons:[소유 무기 id… (같은 id 여러 개 = 여러 자루)],
 //           loadout:{left, right}, accessories:[id…], map(map.js), pos: 지금 칸 id | null(입구), visited:[칸 id…],
-//           room: null | {nodeId, type, …, rewards?:[…]}(rooms.js · rewards.js), lastEncounter, stats:{floor, battles, elites, bosses}, removals, result: null | 'win' | 'lose' }
+//           room: null | {nodeId, type, …, rewards?:[…]}(rooms.js · rewards.js), lastEncounter, stats:{floor, battles, elites, bosses}, removals, seenEvents, result: null | 'win' | 'lose' }
 //
 // 흐름: availableNodes → enterNode(칸) → (전투면) finishBattle → 보상(room.rewards, claim.js) → leaveRoom → 맵
 //   보스를 이기면 result 'win', 지면 'lose'
@@ -39,6 +39,7 @@ export function createRun({ data, starterId, seed }) {
     lastEncounter: null,
     stats: { floor: 0, battles: 0, elites: 0, bosses: 0 },
     removals: 0, // 상점 카드 제거 횟수 (제거 가격이 오름)
+    seenEvents: [], // 이번 런에서 본 이벤트 (같은 이벤트가 덜 나오게)
     result: null,
   };
 }
@@ -60,6 +61,7 @@ export function enterNode(run, data, nodeId) {
     visited: [...run.visited, nodeId],
     room,
     lastEncounter: room.enemies ? room.enemies.join('+') : run.lastEncounter,
+    seenEvents: room.event ? [...(run.seenEvents || []), room.event] : run.seenEvents || [],
     stats: { ...run.stats, floor: node.floor },
   };
 }

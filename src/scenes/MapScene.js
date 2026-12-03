@@ -16,7 +16,7 @@ import { MapView } from '../ui/MapView.js';
 import { accessoryTip } from '../ui/accessoryTile.js';
 import { openDeckOverlay } from '../ui/DeckOverlay.js';
 import { getRun } from './run/session.js';
-import { enterRoom, goToRoom, hasRoomScene, backToMap } from './run/flow.js';
+import { enterRoom, goToRoom } from './run/flow.js';
 import { walkMap } from './run/devWalk.js';
 import { devParams } from './battle/devAuto.js';
 
@@ -69,12 +69,8 @@ export class MapScene extends Phaser.Scene {
     const room = t(`node.${node.type}`);
     if (!this.available.includes(id)) return this.toast.show(t('map.cantGo', { room }));
     this.busy = true;
-    const run = enterRoom(id);
-    if (!run) return (this.busy = false);
-    if (hasRoomScene(run.room.type)) return goToRoom(this);
-    // 아직 안 만든 방: 안내하고 지나감
-    this.toast.show(t('map.notYet', { room }));
-    this.time.delayedCall(BT.motion.dramatic, () => backToMap(this));
+    if (!enterRoom(id)) return (this.busy = false);
+    goToRoom(this);
   }
 
   /** 아래 범례: 아이콘 + 종류 이름 */
