@@ -81,4 +81,18 @@ describe('run — 런 상태', () => {
     expect(Array.from({ length: 20 }, () => pickEncounter(rng, groups, 'a')[0]).every((x) => x === 'b')).toBeTruthy();
     expect(pickEncounter(rng, [['a']], 'a')).toEqual(['a']);
   });
+
+  it('방 내용: 상점 = 재고, 보물 = 장신구 보상(다 가졌으면 골드), 휴식 = 빈 방', () => {
+    const base = createRun({ data, starterId: 'swordsman', seed: 6 });
+    const id = base.map.starts[0];
+    const as = (type, over = {}) => enterNode({ ...base, ...over, map: { ...base.map, nodes: { ...base.map.nodes, [id]: { ...base.map.nodes[id], type } } } }, data, id).room;
+    const shop = as('shop');
+    expect(shop.stock.cards.length).toBe(B.shop.cards);
+    const tr = as('treasure');
+    expect([tr.rewards.length, tr.rewards[0].kind, tr.rewards[0].taken]).toEqual([1, 'accessory', false]);
+    const all = [...data.accessories.keys()];
+    expect(as('treasure', { accessories: all }).rewards[0]).toEqual({ kind: 'gold', value: B.reward.treasureGold, taken: false });
+    expect(as('rest')).toEqual({ nodeId: id, type: 'rest' });
+  });
 });
+

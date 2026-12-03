@@ -18,5 +18,6 @@ import './map.test.js';
 import './run.test.js';
 import './rewards.test.js';
 import './arsenal.test.js';
+import './shop.test.js';
 import './data.test.js';
 import './battleSnapshot.test.js';

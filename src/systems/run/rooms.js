@@ -1,7 +1,9 @@
 // 방 내용 만들기 (순수 · 시드): 맵 칸에 들어갈 때 run.js enterNode가 부름
 // 방 시드 = deriveSeed(런 시드, 칸 id, 'room') → 같은 런 · 같은 칸이면 언제나 같은 내용 (저장할 때 난수 상태가 필요 없음)
-// room = { nodeId, type, … } — 전투 방은 { enemies:[적 id…], seed(전투 시드), pool }
+// room = { nodeId, type, … } — 전투 방은 { enemies:[적 id…], seed(전투 시드), pool }, 상점은 { stock }(shop.js), 보물은 { rewards }(바로 보상 화면)
 import { createRng, deriveSeed } from '../rng.js';
+import { makeStock } from './shop.js';
+import { pickAccessory } from './rewards.js';
 
 export const BATTLE_TYPES = new Set(['battle', 'elite', 'boss']);
 
@@ -18,6 +20,13 @@ export function pickEncounter(rng, groups, last) {
   return [...options[Math.floor(rng() * options.length)]];
 }
 
+/** 보물: 안 가진 장신구 하나 (다 가졌으면 골드) */
+export function treasureReward(rng, run, data) {
+  const R = data.balance.reward;
+  const id = pickAccessory(rng, data.accessories, run.accessories, R.accessoryRarity);
+  return id ? { kind: 'accessory', id, taken: false } : { kind: 'gold', value: R.treasureGold, taken: false };
+}
+
 /**
  * @param {object} run 런 상태 (run.js)
  * @param {{encounters:object, balance:object}} data
@@ -31,6 +40,10 @@ export function makeRoom(run, data, node) {
     room.pool = pool;
     room.enemies = pickEncounter(rng, data.encounters[pool], run.lastEncounter);
     room.seed = deriveSeed(run.seed, node.id, 'battle');
+  } else if (node.type === 'shop') {
+    room.stock = makeStock(rng, run, data);
+  } else if (node.type === 'treasure') {
+    room.rewards = [treasureReward(rng, run, data)];
   }
   return room;
 }

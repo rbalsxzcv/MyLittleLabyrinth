@@ -71,6 +71,31 @@
       "common": 50,
       "uncommon": 35,
       "rare": 15
-    }
+    },
+    "treasureGold": 60
+  },
+  "rest": {
+    "healPct": 30
+  },
+  "shop": {
+    "cards": 5,
+    "weapons": 2,
+    "accessories": 2,
+    "jitterPct": 10,
+    "price": {
+      "card": {
+        "common": 45,
+        "uncommon": 70,
+        "rare": 130
+      },
+      "weapon": 110,
+      "accessory": {
+        "common": 120,
+        "uncommon": 160,
+        "rare": 210
+      }
+    },
+    "removeBase": 75,
+    "removeStep": 25
   }
 }

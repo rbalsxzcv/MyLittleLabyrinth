@@ -45,6 +45,16 @@ export const RT = Object.freeze({
   deck: { titleY: 84, hintY: 124, perRow: 8, rowY: [282, 462], gapX: 140, scale: 0.64, btnY: 640, btnGap: 260, dimAlpha: 0.3 },
   // 보상 화면: 위 골드 줄 · 가운데 카드 3장 · 오른쪽 장신구/무기
   reward: { titleY: 112, goldY: 160, hintY: 200, cardY: 404, cardGap: 210, cardX: 540, skipY: 568, extraX: 1080, extraLabelY: 280, extraBtnY: 520, btnY: 650, takenAlpha: 0.25 },
+  // 휴식: 가운데 큰 버튼 두 개 (회복 · 강화)
+  rest: { titleY: 150, hintY: 206, btnY: 360, btnW: 420, btnH: 110, gap: 480, leaveY: 620 },
+  // 상점: 위 줄 = 카드 5장 · 무기 2개, 아래 줄 = 장신구 2개 · 카드 제거
+  shop: {
+    titleY: 104, labelY: 140, lowLabelY: 404,
+    cardX0: 130, cardGap: 138, cardY: 250, cardScale: 0.66, cardPriceY: 352,
+    weaponX0: 880, weaponGap: 196, weaponY: 250, weaponPriceY: 352,
+    accX0: 250, accGap: 248, accY: 500, accPriceY: 594,
+    removeX: 800, leaveY: 650, soldAlpha: 0.3,
+  },
   // 결과 화면
   result: { titleY: 170, hintY: 240, statY: 320, statGap: 46, btnY: 620 },
   gold: '#ffd27a',

@@ -1,4 +1,4 @@
-// 런 데이터 검사 (순수, 6단계): 조우 묶음(encounters.json) · balance의 run · map · reward 칸
+// 런 데이터 검사 (순수, 6단계): 조우 묶음(encounters.json) · balance의 run · map · reward · rest · shop 칸
 // data.js buildGameData가 씀. 문제는 문구 목록으로 (개발자용 — 화면 문구 아님)
 import { isInt } from './dataRules.js';
 import { NODE_TYPES } from './run/map.js';
@@ -62,7 +62,7 @@ export function runBalanceIssues(b) {
     if (!types.includes(type)) out.push(`balance.map.minFloor.${type}: 모르는 종류`);
     else if (!isInt(n, 1, 30)) out.push(`balance.map.minFloor.${type}: 1~30`);
   }
-  out.push(...rewardBalanceIssues(b?.reward));
+  out.push(...rewardBalanceIssues(b?.reward), ...shopBalanceIssues(b));
   return out;
 }
 
@@ -94,5 +94,20 @@ function rewardBalanceIssues(R) {
     if (!Array.isArray(g) || g.length !== 2 || !isInt(g[0], 0, 9999) || !isInt(g[1], g[0], 9999)) out.push(`balance.reward.gold.${t}: [최소, 최대]`);
   }
   out.push(...weightIssues(R.accessoryRarity, RARITY_KEYS, 'balance.reward.accessoryRarity'));
+  if (!isInt(R.treasureGold, 0, 9999)) out.push('balance.reward.treasureGold: 0~9999');
+  return out;
+}
+
+/** balance.rest · balance.shop 칸 검사 */
+function shopBalanceIssues(b) {
+  const out = [];
+  if (!isInt(b?.rest?.healPct, 0, 100)) out.push('balance.rest.healPct: 0~100');
+  const S = b?.shop;
+  if (!S) return [...out, 'balance.shop: 없음'];
+  for (const [k, max] of [['cards', 8], ['weapons', 4], ['accessories', 4], ['jitterPct', 50], ['removeBase', 9999], ['removeStep', 9999]]) {
+    if (!isInt(S[k], 0, max)) out.push(`balance.shop.${k}: 0~${max}`);
+  }
+  if (!isInt(S.price?.weapon, 0, 9999)) out.push('balance.shop.price.weapon: 0~9999');
+  for (const part of ['card', 'accessory']) for (const r of RARITY_KEYS) if (!isInt(S.price?.[part]?.[r], 0, 9999)) out.push(`balance.shop.price.${part}.${r}: 0~9999`);
   return out;
 }
