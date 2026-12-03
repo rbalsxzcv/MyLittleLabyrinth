@@ -3,19 +3,17 @@
 //
 //   run = { seed, starter, hp, maxHp, gold, deck:[{id, upgraded}], weapons:[소유 무기 id… (같은 id 여러 개 = 여러 자루)],
 //           loadout:{left, right}, accessories:[id…], map(map.js), pos: 지금 칸 id | null(입구), visited:[칸 id…],
-//           room: null | {nodeId, type, …}(rooms.js), lastEncounter, stats:{floor, battles, elites, bosses}, result: null | 'win' | 'lose' }
+//           room: null | {nodeId, type, …, rewards?:[…]}(rooms.js · rewards.js), lastEncounter, stats:{floor, battles, elites, bosses}, result: null | 'win' | 'lose' }
 //
-// 흐름: availableNodes → enterNode(칸) → (전투면) finishBattle → … → leaveRoom → 맵. 보스를 이기면 result 'win', 체력 0이면 'lose'
+// 흐름: availableNodes → enterNode(칸) → (전투면) finishBattle → 보상(room.rewards, claim.js) → leaveRoom → 맵
+//   보스를 이기면 result 'win', 지면 'lose'
 import { createRng, deriveSeed } from '../rng.js';
 import { generateMap } from './map.js';
 import { makeRoom, BATTLE_TYPES } from './rooms.js';
+import { battleRewards } from './rewards.js';
+import { weaponsOfLoadout } from './arsenal.js';
 
-/** 로드아웃의 무기를 소유 목록으로 (양손 무기 = 1자루, 한손 무기를 두 손에 = 2자루) */
-export function weaponsOfLoadout(loadout, weapons) {
-  const { left, right } = loadout;
-  if (left && left === right && weapons.get(left)?.hands === 2) return [left];
-  return [left, right].filter(Boolean);
-}
+export { weaponsOfLoadout };
 
 /**
  * @param {{data:object, starterId:string, seed:number}} o
@@ -65,8 +63,11 @@ export function enterNode(run, data, nodeId) {
   };
 }
 
-/** 전투가 끝남: 체력 반영 · 통계. 지면 런 끝, 보스를 이기면 클리어, 아니면 방을 나감 */
-export function finishBattle(run, { hp, result }) {
+/**
+ * 전투가 끝남: 체력 반영 · 통계. 지면 런 끝, 보스를 이기면 클리어,
+ * 아니면 방에 보상 목록(room.rewards)을 놓음 — 골드는 바로 더하고 받은 것으로 표시 (나머지는 claim.js로)
+ */
+export function finishBattle(run, data, { hp, result }) {
   if (!run.room || !BATTLE_TYPES.has(run.room.type)) return run;
   if (result !== 'win') return { ...run, hp: 0, room: null, result: 'lose' };
   const type = run.room.type;
@@ -77,8 +78,10 @@ export function finishBattle(run, { hp, result }) {
     bosses: run.stats.bosses + (type === 'boss' ? 1 : 0),
   };
   const next = { ...run, hp: Math.max(1, Math.min(hp, run.maxHp)), stats, room: null };
-  if (type === 'boss') next.result = 'win';
-  return next;
+  if (type === 'boss') return { ...next, result: 'win' };
+  const rewards = battleRewards(createRng(deriveSeed(run.seed, run.room.nodeId, 'reward')), next, data, type);
+  const gold = rewards.filter((r) => r.kind === 'gold').reduce((s, r) => s + r.value, 0);
+  return { ...next, gold: next.gold + gold, room: { ...run.room, done: true, rewards: rewards.map((r) => (r.kind === 'gold' ? { ...r, taken: true } : r)) } };
 }
 
 /** 방을 나감 (맵으로) */

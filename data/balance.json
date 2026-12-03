@@ -40,5 +40,37 @@
       "shop": 3
     },
     "easyFloors": 3
+  },
+  "reward": {
+    "cardChoices": 3,
+    "equippedTagPct": 75,
+    "rarity": {
+      "battle": {
+        "common": 65,
+        "uncommon": 30,
+        "rare": 5
+      },
+      "elite": {
+        "common": 40,
+        "uncommon": 45,
+        "rare": 15
+      },
+      "boss": {
+        "common": 0,
+        "uncommon": 50,
+        "rare": 50
+      }
+    },
+    "gold": {
+      "battle": [12, 20],
+      "elite": [28, 38],
+      "boss": [80, 100]
+    },
+    "eliteWeaponPct": 40,
+    "accessoryRarity": {
+      "common": 50,
+      "uncommon": 35,
+      "rare": 15
+    }
   }
 }

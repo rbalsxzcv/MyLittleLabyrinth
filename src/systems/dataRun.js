@@ -1,4 +1,4 @@
-// 런 데이터 검사 (순수, 6단계): 조우 묶음(encounters.json) · balance의 run · map 칸
+// 런 데이터 검사 (순수, 6단계): 조우 묶음(encounters.json) · balance의 run · map · reward 칸
 // data.js buildGameData가 씀. 문제는 문구 목록으로 (개발자용 — 화면 문구 아님)
 import { isInt } from './dataRules.js';
 import { NODE_TYPES } from './run/map.js';
@@ -62,5 +62,37 @@ export function runBalanceIssues(b) {
     if (!types.includes(type)) out.push(`balance.map.minFloor.${type}: 모르는 종류`);
     else if (!isInt(n, 1, 30)) out.push(`balance.map.minFloor.${type}: 1~30`);
   }
+  out.push(...rewardBalanceIssues(b?.reward));
+  return out;
+}
+
+const RARITY_KEYS = ['common', 'uncommon', 'rare'];
+const TIER_KEYS = ['battle', 'elite', 'boss']; // 방 종류
+
+/** 가중치 표 {키: 0~1000} — 키는 keys 안, 하나는 0보다 커야 */
+function weightIssues(w, keys, where) {
+  if (!w || typeof w !== 'object') return [`${where}: 없음`];
+  const out = [];
+  for (const [k, n] of Object.entries(w)) {
+    if (!keys.includes(k)) out.push(`${where}.${k}: 모르는 키`);
+    else if (!isInt(n, 0, 1000)) out.push(`${where}.${k}: 0~1000`);
+  }
+  if (!Object.values(w).some((n) => n > 0)) out.push(`${where}: 가중치가 전부 0`);
+  return out;
+}
+
+/** balance.reward 칸 검사 */
+function rewardBalanceIssues(R) {
+  if (!R) return ['balance.reward: 없음'];
+  const out = [];
+  if (!isInt(R.cardChoices, 1, 5)) out.push('balance.reward.cardChoices: 1~5');
+  if (!isInt(R.equippedTagPct, 0, 100)) out.push('balance.reward.equippedTagPct: 0~100');
+  if (!isInt(R.eliteWeaponPct, 0, 100)) out.push('balance.reward.eliteWeaponPct: 0~100');
+  for (const t of TIER_KEYS) {
+    out.push(...weightIssues(R.rarity?.[t], RARITY_KEYS, `balance.reward.rarity.${t}`));
+    const g = R.gold?.[t];
+    if (!Array.isArray(g) || g.length !== 2 || !isInt(g[0], 0, 9999) || !isInt(g[1], g[0], 9999)) out.push(`balance.reward.gold.${t}: [최소, 최대]`);
+  }
+  out.push(...weightIssues(R.accessoryRarity, RARITY_KEYS, 'balance.reward.accessoryRarity'));
   return out;
 }

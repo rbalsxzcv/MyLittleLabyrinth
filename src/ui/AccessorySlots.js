@@ -8,12 +8,12 @@ import { accessoryArt, drawPanel, textStyle } from './accessoryTile.js';
 const AS = BT.accessory.slot;
 
 export class AccessorySlots {
-  /** @param {Phaser.Scene} scene  @param {{y:number, max:number, onSlot:(index:number)=>void, onPick:()=>void}} o */
+  /** @param {Phaser.Scene} scene  @param {{y:number, max:number, onSlot:(index:number)=>void, onPick?:(()=>void)|null}} o  onPick 없음 = 보기만 (런의 장비 화면) */
   constructor(scene, o) {
     this.scene = scene;
     this.o = o;
     this.label = scene.add.text(AS.labelX, o.y - 12, '', textStyle(20)).setOrigin(1, 0.5);
-    scene.add.text(AS.labelX, o.y + 14, t('accessory.removeHint'), textStyle(14, BT.color.textDim, BT.font.body)).setOrigin(1, 0.5);
+    scene.add.text(AS.labelX, o.y + 14, t(o.onPick ? 'accessory.removeHint' : 'accessory.tapHint'), textStyle(14, BT.color.textDim, BT.font.body)).setOrigin(1, 0.5);
     this.slots = Array.from({ length: o.max }, (_, i) => {
       const x = BT.W / 2 + (i - (o.max - 1) / 2) * AS.gap;
       const bg = scene.add.graphics({ x, y: o.y });
@@ -23,7 +23,7 @@ export class AccessorySlots {
       zone.on('pointerup', () => o.onSlot(i));
       return content;
     });
-    new Button(scene, { x: AS.pickX, y: o.y, w: 200, h: AS.h, size: 22, text: t('accessory.pick'), onClick: () => o.onPick() });
+    if (o.onPick) new Button(scene, { x: AS.pickX, y: o.y, w: 200, h: AS.h, size: 22, text: t('accessory.pick'), onClick: () => o.onPick() });
   }
 
   /** @param {string[]} list 장신구 id (칸 순서) */

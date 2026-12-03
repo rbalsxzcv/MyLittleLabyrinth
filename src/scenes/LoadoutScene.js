@@ -3,6 +3,7 @@
 // 조작: 손 칸을 눌러 고름 → 무기를 누르면 그 칸에 장착 (양손 무기는 두 칸). 고른 칸을 한 번 더 누르면 비움
 // 5단계: 장신구 칸 줄 + '장신구 고르기' 창. 칸이 가득이면 바꾸기 창 (규칙은 src/systems/accessories.js)
 // 개발 주소(localhost): &acc=whetstone,hourglass (가진 장신구) · &open=picker (고르기 창) · &gain=<id> (얻기 → 가득이면 바꾸기 창)
+// 6단계 런 모드({mode:'run'}, 맵의 '장비'): 가방 = 런에서 가진 무기(자루 수 안에서만 장착 — systems/run/arsenal.js), 장신구는 보기만, '맵으로'에서 런에 반영
 import { FONT, prefersReducedMotion } from '../fx/phaserHost.js';
 import { BT } from '../fx/theme.js';
 import { createMotion } from '../fx/motion.js';
@@ -18,7 +19,11 @@ import { weaponDesc } from '../ui/WeaponHands.js';
 import { Toast } from '../ui/Toast.js';
 import { AccessorySlots } from '../ui/AccessorySlots.js';
 import { openAccessoryPicker, openAccessorySwap } from '../ui/AccessoryOverlay.js';
+import { accessoryTip } from '../ui/accessoryTile.js';
 import { devParams } from './battle/devAuto.js';
+import { weaponTile } from '../ui/weaponTile.js';
+import { loadoutFits } from '../systems/run/arsenal.js';
+import { getRun, setRun } from './run/session.js';
 
 const L = BT.loadout;
 const text = (size, color = BT.color.text, weight = BT.font.bold) => ({ fontFamily: FONT, fontSize: `${size}px`, fontStyle: weight, color, stroke: BT.color.textStroke, strokeThickness: 4 });
@@ -28,29 +33,33 @@ export class LoadoutScene extends Phaser.Scene {
     super('Loadout');
   }
 
-  /** @param {{starter?:string, loadout?:{left:string|null, right:string|null}, accessories?:string[]}} data 전투에서 '장비 바꾸기'로 오면 그때 장비 그대로 */
+  /** @param {{mode?:'run', starter?:string, loadout?:{left:string|null, right:string|null}, accessories?:string[]}} data 전투에서 '장비 바꾸기'로 오면 그때 장비 그대로 */
   create(data = {}) {
     document.body.dataset.scene = 'Loadout';
     const gd = getGameData();
     this.gd = gd;
     this.m = createMotion(this, { reduced: prefersReducedMotion() });
-    const starter = gd.starters.get(data.starter) || [...gd.starters.values()][0];
+    this.run = data.mode === 'run' ? getRun() : null;
+    if (data.mode === 'run' && !this.run) return this.scene.start('Title');
+    const starter = gd.starters.get(this.run?.starter ?? data.starter) || [...gd.starters.values()][0];
     this.starterId = starter.id;
-    this.loadout = data.loadout && !validateLoadout(data.loadout, gd.weapons).length ? { ...data.loadout } : { ...starter.loadout };
+    const lo = this.run?.loadout ?? data.loadout;
+    this.loadout = lo && !validateLoadout(lo, gd.weapons).length ? { ...lo } : { ...starter.loadout };
     this.sel = 'right';
     this.maxAcc = gd.balance.run.accessorySlots;
-    const acc = data.accessories || [];
+    const acc = this.run?.accessories ?? data.accessories ?? [];
     this.accessories = accessoryListIssues(acc, gd.accessories, this.maxAcc).length ? [] : [...acc];
     this.overlay = null;
 
     this.add.image(BT.W / 2, BT.H / 2, textureFor(this, 'bg_title', { category: 'bg', label: t('asset.bg_title') })).setDisplaySize(BT.W, BT.H).setAlpha(0.35);
-    this.add.text(BT.W / 2, L.titleY, t('loadout.title'), text(40)).setOrigin(0.5);
-    this.add.text(BT.W / 2, L.hintY, t('loadout.hint'), text(18, BT.color.textMid, BT.font.body)).setOrigin(0.5);
+    this.add.text(BT.W / 2, L.titleY, t(this.run ? 'loadout.runTitle' : 'loadout.title'), text(40)).setOrigin(0.5);
+    this.add.text(BT.W / 2, L.hintY, t(this.run ? 'loadout.runHint' : 'loadout.hint'), text(18, BT.color.textMid, BT.font.body)).setOrigin(0.5);
+    if (this.run) this.add.text(BT.W / 2, L.starterY, t('loadout.weaponCount', { count: this.run.weapons.length, max: gd.balance.run.weaponSlots }), text(20, BT.color.textMid)).setOrigin(0.5);
 
-    // 시작 덱 (덱 + 기본 장비)
-    const starters = [...gd.starters.values()];
+    // 시작 덱 (덱 + 기본 장비) — 시험 장비 화면만
+    const starters = this.run ? [] : [...gd.starters.values()];
     const sx = (i) => BT.W / 2 + (i - (starters.length - 1) / 2) * L.starterGap;
-    this.add.text(sx(0) - L.starterW / 2 - 20, L.starterY, t('loadout.starter'), text(20, BT.color.textMid)).setOrigin(1, 0.5);
+    if (starters.length) this.add.text(sx(0) - L.starterW / 2 - 20, L.starterY, t('loadout.starter'), text(20, BT.color.textMid)).setOrigin(1, 0.5);
     this.starterButtons = starters.map((s, i) => {
       const b = new Button(this, { x: sx(i), y: L.starterY, w: L.starterW, h: 60, size: 24, text: t(`starter.${s.id}.name`), onClick: () => this.pickStarter(s.id) });
       b.starterId = s.id;
@@ -63,26 +72,39 @@ export class LoadoutScene extends Phaser.Scene {
       right: this.slot('right', BT.W / 2 + L.slotGap / 2),
     };
 
-    // 무기 가방
-    const weapons = [...gd.weapons.values()];
+    // 무기 가방 (런 = 가진 무기 종류마다 한 판, 자루 수 표시)
+    const ids = this.run ? [...new Set(this.run.weapons)] : [...gd.weapons.keys()];
     this.add.text(BT.W / 2, L.bagY - L.tileH / 2 - 22, t('loadout.bag'), text(20, BT.color.textMid)).setOrigin(0.5);
-    this.tiles = weapons.map((w, i) => this.tile(w, BT.W / 2 + (i - (weapons.length - 1) / 2) * L.tileGap, L.bagY));
+    this.tiles = ids.map((id, i) => {
+      const count = this.run ? this.run.weapons.filter((w) => w === id).length : 1;
+      const tile = weaponTile(this, gd.weapons.get(id), { x: BT.W / 2 + (i - (ids.length - 1) / 2) * L.tileGap, y: L.bagY, count, onTap: () => this.onTile(id) });
+      tile.weaponId = id;
+      return tile;
+    });
 
-    // 장신구 칸 줄 (누르면 빼기) + 고르기 창
-    this.accSlots = new AccessorySlots(this, { y: L.accY, max: this.maxAcc, onSlot: (i) => this.dropAcc(i), onPick: () => this.openPicker() });
+    // 장신구 칸 줄 (시험: 누르면 빼기 + 고르기 창 / 런: 보기만)
+    const accTip = (i) => this.accessories[i] && this.toast.show(accessoryTip(gd.accessories.get(this.accessories[i])));
+    this.accSlots = new AccessorySlots(this, { y: L.accY, max: this.maxAcc, onSlot: (i) => (this.run ? accTip(i) : this.dropAcc(i)), onPick: this.run ? null : () => this.openPicker() });
     this.toast = new Toast(this, this.m);
 
-    // 아래: 타이틀로 · 요약 · 전투 시작
-    new Button(this, { x: 150, y: L.bottomY, w: 220, h: 64, size: 24, text: t('loadout.back'), onClick: () => this.scene.start('Title') });
-    new Button(this, { x: BT.W - 170, y: L.bottomY, w: 260, h: 64, size: 26, text: t('loadout.start'), onClick: () => this.start() });
+    // 아래: 타이틀로(런 = 맵으로) · 요약 · 전투 시작(시험만)
+    const back = () => (this.run ? this.toMap() : this.scene.start('Title'));
+    new Button(this, { x: 150, y: L.bottomY, w: 220, h: 64, size: 24, text: t(this.run ? 'loadout.toMap' : 'loadout.back'), onClick: back });
+    if (!this.run) new Button(this, { x: BT.W - 170, y: L.bottomY, w: 260, h: 64, size: 26, text: t('loadout.start'), onClick: () => this.start() });
     this.summary = null;
 
-    this.input.keyboard?.on('keydown-ESC', () => (this.overlay ? this.closeOverlay() : this.scene.start('Title')));
-    this.input.keyboard?.on('keydown-ENTER', () => !this.overlay && this.start());
+    this.input.keyboard?.on('keydown-ESC', () => (this.overlay ? this.closeOverlay() : back()));
+    this.input.keyboard?.on('keydown-ENTER', () => !this.overlay && (this.run ? this.toMap() : this.start()));
     this.refresh();
     const dev = devParams();
     if (dev.open === 'picker') this.openPicker();
     else if (dev.gain) this.gainAcc(dev.gain);
+  }
+
+  /** 런 모드: 바꾼 장비를 런에 넣고 맵으로 */
+  toMap() {
+    setRun({ ...getRun(), loadout: { ...this.loadout } });
+    this.scene.start('Map');
   }
 
   start() {
@@ -147,7 +169,10 @@ export class LoadoutScene extends Phaser.Scene {
   }
 
   onTile(id) {
-    this.loadout = equip(this.loadout, id, this.sel, this.gd.weapons);
+    const next = equip(this.loadout, id, this.sel, this.gd.weapons);
+    // 런: 가진 자루 수보다 많이 들 수 없음 (한손 무기를 두 손에 = 2자루)
+    if (this.run && !loadoutFits(next, this.run.weapons, this.gd.weapons)) return this.toast.show(t('loadout.notEnough', { name: t(`weapon.${id}.name`) }));
+    this.loadout = next;
     this.refresh();
   }
 
@@ -191,23 +216,6 @@ export class LoadoutScene extends Phaser.Scene {
     ]);
   }
 
-  tile(w, x, y) {
-    const c = this.add.container(x, y);
-    const bg = this.add.graphics();
-    const name = t(`weapon.${w.id}.name`);
-    const a = L.tileArt;
-    const artY = -L.tileH / 2 + 10 + a / 2;
-    c.add([
-      bg,
-      this.add.image(0, artY, textureFor(this, `weapon_${w.id}`, { category: 'weapon', label: name, w: a, h: a })).setDisplaySize(a, a),
-      this.add.text(0, artY + a / 2 + 16, `${name} · ${t(w.hands === 2 ? 'weapon.hands.two' : 'weapon.hands.one')}`, text(17)).setOrigin(0.5),
-      tagChips(this, 0, L.tileH / 2 - 20, w.tags, this.gd.tags, 14),
-    ]);
-    const zone = this.add.zone(x, y, L.tileW, L.tileH).setInteractive({ useHandCursor: true });
-    zone.on('pointerup', () => this.onTile(w.id));
-    return { id: w.id, bg };
-  }
-
   refresh() {
     const gd = this.gd;
     for (const b of this.starterButtons) b.setFocus(b.starterId === this.starterId);
@@ -217,8 +225,8 @@ export class LoadoutScene extends Phaser.Scene {
     }
     const two = twoHanded(this.loadout, gd.weapons);
     for (const tile of this.tiles) {
-      const on = two ? tile.id === two : tile.id === this.loadout.left || tile.id === this.loadout.right;
-      this.panel(tile.bg, L.tileW, L.tileH, on);
+      const id = tile.weaponId;
+      tile.setOn(two ? id === two : id === this.loadout.left || id === this.loadout.right);
     }
     this.accSlots.set(this.accessories);
     this.drawSummary();
@@ -229,7 +237,7 @@ export class LoadoutScene extends Phaser.Scene {
     this.summary?.destroy();
     const gd = this.gd;
     const tags = activeTags(this.loadout, gd.weapons);
-    const deck = gd.starters.get(this.starterId).deck;
+    const deck = this.run ? this.run.deck.map((c) => c.id) : gd.starters.get(this.starterId).deck;
     const sealed = deck.filter((id) => isSealed(gd.cards.get(id), tags)).length;
     const y = L.bottomY;
     const c = this.add.container(BT.W / 2, 0);

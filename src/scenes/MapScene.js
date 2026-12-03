@@ -14,11 +14,14 @@ import { Toast } from '../ui/Toast.js';
 import { RunHud } from '../ui/RunHud.js';
 import { MapView } from '../ui/MapView.js';
 import { accessoryTip } from '../ui/accessoryTile.js';
+import { openDeckOverlay } from '../ui/DeckOverlay.js';
 import { getRun } from './run/session.js';
 import { enterRoom, goToRoom, hasRoomScene, backToMap } from './run/flow.js';
 import { walkMap } from './run/devWalk.js';
+import { devParams } from './battle/devAuto.js';
 
 const M = RT.map;
+let devOpened = false;
 
 export class MapScene extends Phaser.Scene {
   constructor() {
@@ -34,17 +37,34 @@ export class MapScene extends Phaser.Scene {
     this.busy = false;
     this.add.image(BT.W / 2, BT.H / 2, textureFor(this, 'bg_map', { category: 'bg', label: t('asset.bg_map') })).setDisplaySize(BT.W, BT.H).setAlpha(0.35);
     this.toast = new Toast(this, this.m);
-    this.hud = new RunHud(this, { onAccessory: (id) => this.toast.show(accessoryTip(gd.accessories.get(id))) }).set(run);
+    this.overlay = null;
+    const buttons = [
+      { text: t('map.loadout'), onClick: () => !this.overlay && this.scene.start('Loadout', { mode: 'run' }) },
+      { text: t('map.deck'), onClick: () => this.openDeck() },
+    ];
+    this.hud = new RunHud(this, { onAccessory: (id) => this.toast.show(accessoryTip(gd.accessories.get(id))), buttons }).set(run);
     this.add.text(BT.W / 2, M.hintY, t('map.hint'), { fontFamily: FONT, fontSize: '20px', fontStyle: BT.font.body, color: BT.color.textMid }).setOrigin(0.5);
 
     this.available = availableNodes(run);
     this.view = new MapView(this, this.m, { run, available: this.available, onTap: (id) => this.tap(id) });
     this.legend();
     walkMap(this, () => this.tap(this.available[0]));
+    const dev = devParams(); // localhost: &open=deck | loadout
+    if (dev.open && !devOpened) {
+      devOpened = true; // 한 번만 (장비 화면에서 돌아와도 다시 안 엶)
+      if (dev.open === 'deck') this.openDeck();
+      else if (dev.open === 'loadout') this.scene.start('Loadout', { mode: 'run' });
+    }
+  }
+
+  openDeck() {
+    if (this.overlay) return;
+    const run = getRun();
+    this.overlay = openDeckOverlay(this, this.m, { deck: run.deck, title: t('deck.title', { count: run.deck.length }), onClose: () => (this.overlay = null) });
   }
 
   tap(id) {
-    if (this.busy) return;
+    if (this.busy || this.overlay) return;
     const node = getRun().map.nodes[id];
     const room = t(`node.${node.type}`);
     if (!this.available.includes(id)) return this.toast.show(t('map.cantGo', { room }));

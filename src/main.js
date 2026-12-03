@@ -12,6 +12,7 @@ import { LoadoutScene } from './scenes/LoadoutScene.js';
 import { StarterScene } from './scenes/StarterScene.js';
 import { MapScene } from './scenes/MapScene.js';
 import { ResultScene } from './scenes/ResultScene.js';
+import { RewardScene } from './scenes/RewardScene.js';
 
 const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
 const params = new URLSearchParams(location.search);
@@ -45,7 +46,7 @@ async function start() {
     banner: false,
     // 헤드리스 브라우저 자동 확인용 (requestAnimationFrame이 안 도는 환경) — 내 컴퓨터에서만
     fps: isLocal && params.get('loop') === 'timeout' ? { forceSetTimeOut: true, target: 60 } : undefined,
-    scene: [BootScene, TitleScene, StarterScene, MapScene, BattleScene, ResultScene, LoadoutScene],
+    scene: [BootScene, TitleScene, StarterScene, MapScene, BattleScene, RewardScene, ResultScene, LoadoutScene],
   });
   game.events.once('ready', () => document.getElementById('boot-screen')?.classList.add('done'));
 

@@ -47,12 +47,17 @@ describe('run — 런 상태', () => {
     expect(run).toBe(null);
     const r0 = createRun({ data, starterId: 'swordsman', seed: 3 });
     const r1 = enterNode(r0, data, r0.map.starts[0]);
-    const won = finishBattle(r1, { hp: 41, result: 'win' });
-    expect([won.hp, won.room, won.result, won.stats.battles]).toEqual([41, null, null, 1]);
-    expect(availableNodes(won)).toEqual(r0.map.nodes[r0.map.starts[0]].next);
-    const lost = finishBattle(r1, { hp: 0, result: 'lose' });
+    const won = finishBattle(r1, data, { hp: 41, result: 'win' });
+    expect([won.hp, won.result, won.stats.battles]).toEqual([41, null, 1]);
+    // 보상: 골드는 바로 더하고 받은 것으로, 카드 후보는 남음 → 방을 나가야 다음 칸
+    const [gold, cards] = won.room.rewards;
+    expect([gold.kind, gold.taken, cards.kind, cards.taken, cards.choices.length]).toEqual(['gold', true, 'cards', false, B.reward.cardChoices]);
+    expect(won.gold).toBe(r0.gold + gold.value);
+    expect(availableNodes(won)).toEqual([]);
+    expect(availableNodes(leaveRoom(won))).toEqual(r0.map.nodes[r0.map.starts[0]].next);
+    const lost = finishBattle(r1, data, { hp: 0, result: 'lose' });
     expect([lost.hp, lost.result, availableNodes(lost)]).toEqual([0, 'lose', []]);
-    expect(finishBattle(won, { hp: 1, result: 'win' })).toEqual(won); // 전투 방이 아니면 그대로
+    expect(finishBattle(leaveRoom(won), data, { hp: 1, result: 'win' })).toEqual(leaveRoom(won)); // 전투 방이 아니면 그대로
   });
 
   it('보스를 이기면 클리어 · 정예/보스 통계', () => {
@@ -60,7 +65,8 @@ describe('run — 런 상태', () => {
     // 첫 출발점부터 next[0]으로 끝까지 걸어감 (전투는 바로 이김, 나머지 방은 그냥 나감)
     while (!run.result) {
       run = enterNode(run, data, availableNodes(run)[0]);
-      run = ['battle', 'elite', 'boss'].includes(run.room.type) ? finishBattle(run, { hp: run.hp, result: 'win' }) : leaveRoom(run);
+      if (['battle', 'elite', 'boss'].includes(run.room.type)) run = finishBattle(run, data, { hp: run.hp, result: 'win' });
+      if (run.room) run = leaveRoom(run);
     }
     expect(run.result).toBe('win');
     expect(run.stats.floor).toBe(B.map.floors);

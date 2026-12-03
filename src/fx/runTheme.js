@@ -41,8 +41,12 @@ export const RT = Object.freeze({
   },
   // 시작 장비 고르기: 세트 판 3개
   starter: { titleY: 62, hintY: 106, y: 390, w: 360, h: 460, gap: 400, nameY: 34, artY: 112, art: 84, artGap: 110, chipsY: 210, deckY: 244, lineY: 272, lineH: 24, btnY: 662 },
+  // 덱 창 (보기 · 강화 · 제거): 카드 격자 쪽 넘김
+  deck: { titleY: 84, hintY: 124, perRow: 8, rowY: [282, 462], gapX: 140, scale: 0.64, btnY: 640, btnGap: 260, dimAlpha: 0.3 },
+  // 보상 화면: 위 골드 줄 · 가운데 카드 3장 · 오른쪽 장신구/무기
+  reward: { titleY: 112, goldY: 160, hintY: 200, cardY: 404, cardGap: 210, cardX: 540, skipY: 568, extraX: 1080, extraLabelY: 280, extraBtnY: 520, btnY: 650, takenAlpha: 0.25 },
   // 결과 화면
   result: { titleY: 170, hintY: 240, statY: 320, statGap: 46, btnY: 620 },
   gold: '#ffd27a',
-  devWalkSpeed: 4, // 개발용 자동 진행(?walk) 때 연출 배속
+  devWalkSpeed: 8, // 개발용 자동 진행(?walk) 때 연출 배속
 });

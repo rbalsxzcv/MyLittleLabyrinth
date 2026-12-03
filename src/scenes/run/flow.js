@@ -5,7 +5,7 @@ import { createRun, enterNode, leaveRoom } from '../../systems/run/run.js';
 import { getGameData } from '../../util/gameData.js';
 import { getRun, setRun } from './session.js';
 
-// 방 종류 → 씬 (없는 종류는 아직 안 만든 방 — 맵이 안내하고 지나감)
+// 방 종류 → 씬 (없는 종류는 아직 안 만든 방 — 맵이 안내하고 지나감). 보상이 놓인 방(room.rewards)은 Reward
 const SCENE_OF = { battle: 'Battle', elite: 'Battle', boss: 'Battle' };
 
 export const hasRoomScene = (type) => !!SCENE_OF[type];
@@ -27,7 +27,7 @@ export function goToRoom(scene) {
   const run = getRun();
   if (!run) return scene.scene.start('Title');
   if (run.result) return scene.scene.start('Result');
-  const name = run.room && SCENE_OF[run.room.type];
+  const name = run.room && (run.room.rewards ? 'Reward' : SCENE_OF[run.room.type]);
   scene.scene.start(name || 'Map', { run: true });
 }
 

@@ -5,7 +5,7 @@ import { BT } from '../fx/theme.js';
 import { RT } from '../fx/runTheme.js';
 import { createMotion } from '../fx/motion.js';
 import { activeTags } from '../systems/loadout.js';
-import { weaponsOfLoadout } from '../systems/run/run.js';
+import { weaponsOfLoadout } from '../systems/run/arsenal.js';
 import { getGameData } from '../util/gameData.js';
 import { textureFor } from '../util/assetLoader.js';
 import { t } from '../util/i18n.js';

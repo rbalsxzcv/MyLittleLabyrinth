@@ -3,12 +3,13 @@
 import { finishBattle } from '../../systems/run/run.js';
 import { t } from '../../util/i18n.js';
 import { getRun, setRun } from '../run/session.js';
-import { backToMap } from '../run/flow.js';
+import { goToRoom } from '../run/flow.js';
+import { getGameData } from '../../util/gameData.js';
 
 /** 런 전투 설정 (런이 없거나 전투 방이 아니면 null) */
 export function runBattleSetup() {
   const run = getRun();
-  if (!run?.room?.enemies) return null;
+  if (!run?.room?.enemies || run.room.done) return null;
   return {
     deck: run.deck,
     loadout: run.loadout,
@@ -23,7 +24,7 @@ export function runBattleSetup() {
 /** 전투가 끝남 → 런에 반영하고 결과 창 버튼 [[문구 키, 누르면]] */
 export function runEndButtons(scene, battle) {
   const s = battle.state;
-  const run = setRun(finishBattle(getRun(), { hp: s.player.hp, result: s.result }));
+  const run = setRun(finishBattle(getRun(), getGameData(), { hp: s.player.hp, result: s.result }));
   if (run.result) return [['battle.seeResult', () => scene.scene.start('Result')]];
-  return [['battle.continue', () => backToMap(scene)]];
+  return [['battle.continue', () => goToRoom(scene)]]; // 보상 화면으로
 }

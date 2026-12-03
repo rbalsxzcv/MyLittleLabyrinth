@@ -8,13 +8,12 @@ import { createBattleFx } from '../fx/battleFx.js';
 import { TargetArrow } from '../fx/TargetArrow.js';
 import { randomSeed } from '../systems/rng.js';
 import { createBattle } from '../systems/battle/battle.js';
-import { cardParams } from '../systems/battle/cards.js';
 import { loadoutFromIds, validateLoadout } from '../systems/loadout.js';
 import { accessoryListIssues } from '../systems/accessories.js';
 import { getGameData } from '../util/gameData.js';
 import { textureFor } from '../util/assetLoader.js';
 import { t } from '../util/i18n.js';
-import { cardTexture } from '../ui/cardFace.js';
+import { cardFaceKey } from '../ui/cardView.js';
 import { Hand } from '../ui/Hand.js';
 import { EnemyView } from '../ui/EnemyView.js';
 import { PlayerHud } from '../ui/PlayerHud.js';
@@ -136,19 +135,9 @@ export class BattleScene extends Phaser.Scene {
     return t('status.tip', { name: t(`status.${id}.name`), value, desc: t(`status.${id}.desc`, { value, pct }) });
   }
 
-  /** 카드 앞면 텍스처 (이름 · 설명은 ko.json, 숫자는 카드 효과 값) */
+  /** 카드 앞면 텍스처 (이름 · 설명은 ko.json, 숫자는 카드 효과 값 — 지금 비용 반영) */
   cardTexture(uid) {
-    const gd = getGameData();
-    const card = this.battle.cardOf(uid);
-    const name = t(`card.${card.id}.name`);
-    return cardTexture(this, card, {
-      name,
-      desc: t(`card.${card.id}.desc`, cardParams(card)),
-      typeLabel: t(`cardType.${card.type}`),
-      tagLabel: t(card.tag ? `tag.${card.tag}` : 'tag.none'),
-      tagColor: card.tag ? gd.tags.get(card.tag)?.color ?? null : null,
-      artKey: textureFor(this, `card_${card.id}`, { category: 'card', label: name }),
-    });
+    return cardFaceKey(this, this.battle.cardOf(uid));
   }
 
   /** 이벤트 연출을 차례로 → 끝나면 입력 다시 받음 */

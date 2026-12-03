@@ -112,6 +112,7 @@ export const BT = Object.freeze({
     tileH: 124,
     tileGap: 192,
     tileArt: 56,
+    tileDescH: 40, // 판 아래 고유 효과 설명 줄 (보상 · 상점 · 바꾸기 창)
     accY: 588, // 장신구 칸 줄 (5단계)
     bottomY: 668,
     descColor: '#ffd27a', // 무기 · 장신구 고유 효과 설명
